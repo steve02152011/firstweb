@@ -242,6 +242,110 @@
       .gacha { grid-template-columns: 1fr; }
     }
 
+
+    /* =====================================================================
+       手感：按下去有深度、鬆開會彈回來
+       ===================================================================== */
+    :root { --spring: linear(0, .3 11%, .82 26%, 1.07 41%, 1.08 48%, 1.01 65%, .994 78%, 1); }
+    .btn { position: relative; box-shadow: 0 4px 0 rgba(148,163,184,.28), 0 10px 18px -8px rgba(0,0,0,.6); transition: transform .38s var(--spring), box-shadow .38s var(--spring), background .2s, border-color .2s, filter .2s; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .btn-main { box-shadow: 0 4px 0 #0f766e, 0 14px 26px -8px rgba(6,182,212,.55); }
+    .btn:active:not(:disabled), .btn.held { transform: translateY(4px); box-shadow: 0 0 0 rgba(148,163,184,.28), 0 2px 6px -2px rgba(0,0,0,.6); transition-duration: .04s; }
+    .btn-main:active:not(:disabled), .btn-main.held { box-shadow: 0 0 0 #0f766e, 0 4px 12px -4px rgba(6,182,212,.7); }
+    .btn:disabled { transform: translateY(4px); box-shadow: none; }
+
+    .aurora { inset: -60px; }
+
+    /* 分頁：亮塊會滑過去 */
+    .tab-dock { position: relative; z-index: 30; pointer-events: none; }
+    .tabbar { position: relative; pointer-events: auto; background: rgba(15,23,42,.82); }
+    .tab-pill { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 12px; background: var(--glow); box-shadow: 0 8px 20px -6px rgba(6,182,212,.5); transition: transform .5s var(--spring), width .5s var(--spring); }
+    .tab { position: relative; user-select: none; -webkit-user-select: none; transition: color .2s, transform .38s var(--spring); }
+    .tab:hover { background: none; }
+    .tab[aria-selected="true"] { background: none; box-shadow: none; }
+    .tab:active { transform: scale(.93); transition-duration: .2s, .04s; }
+
+    /* 頻道面板：游標靠近時邊框亮起來 */
+    .channel { position: relative; }
+    .channel::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(260px circle at var(--px, 50%) var(--py, 50%), #67e8f9, #34d39988 45%, transparent 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; }
+    .channel:hover::before { opacity: 1; }
+    .thumb img { transition: transform .5s var(--spring); }
+    .thumb:hover img { transform: scale(1.06); }
+    .thumb::after { transition: transform .4s var(--spring); }
+
+    /* 24 小時長條：滑過去像鋼琴鍵一樣浮起來 */
+    .hours-bars { cursor: crosshair; touch-action: pan-y; }
+    .hours-bars span { height: 100%; display: flex; align-items: flex-end; }
+    .hours-bars i { width: 100%; min-height: 3px; transform-origin: 50% 100%; transform: scaleY(calc(1 + var(--lift, 0) * .3)); filter: brightness(calc(1 + var(--lift, 0) * .7)); transition: transform .16s, filter .16s; }
+    .hours-bars .none { opacity: .35; }
+
+    /* ---------- 立體卡片 ---------- */
+    .card3d { position: relative; display: block; width: 100%; padding: 0; border-radius: 6%/4.3%; will-change: transform; --mx: 50%; --my: 50%; --on: 0; }
+    .card-open { cursor: grab; touch-action: pan-y; }
+    .deck-item { filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
+    .foil, .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: calc(var(--on) * var(--power, 0)); }
+    .glare { --power: .75; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.6), transparent 48%); mix-blend-mode: overlay; }
+    .foil { background: linear-gradient(115deg, transparent 18%, #ff6ad5 31%, #ffe66d 41%, #5eead4 51%, #60a5fa 61%, #c084fc 71%, transparent 84%) var(--mx) var(--my) / 260% 260%; mix-blend-mode: color-dodge; -webkit-mask: linear-gradient(#000 74%, transparent 75.5%); mask: linear-gradient(#000 74%, transparent 75.5%); }
+    [data-tier="SSR"] > .foil { --power: .62; } [data-tier="SR"] > .foil { --power: .34; } [data-tier="R"] > .foil { --power: .14; }
+
+    .card3d-still { position: relative; border-radius: 6%/4.3%; overflow: hidden; }
+
+    /* ---------- 拿起卡片 ---------- */
+    .inspect { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; background: none; color: inherit; overflow: hidden; }
+    .inspect[open] { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: 18px; padding: 24px 16px 30px; }
+    .inspect::backdrop { background: rgba(2,6,23,.86); backdrop-filter: blur(10px); }
+    .inspect-card { height: min(100%, 640px, calc((100vw - 48px) * 1.4)); aspect-ratio: 5 / 7; perspective: 1300px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .inspect-card:active { cursor: grabbing; }
+    .inspect-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; filter: none; }
+    .inspect-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .inspect-back { transform: rotateY(180deg); border-radius: 6%/4.3%; border: 8px solid var(--c); background: #0b1020; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+    .inspect-back h3 { font-size: 22px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+    .inspect-back li { list-style: none; }
+    .inspect-back ul { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; }
+    .inspect-back .row { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
+    .inspect-back .row b { font: 700 34px/1 var(--num); color: var(--c); }
+    .inspect-back .bar { height: 8px; margin: 6px 0; border-radius: 9px; background: #1e293b; overflow: hidden; }
+    .inspect-back .bar i { display: block; height: 100%; border-radius: 9px; background: var(--c); }
+    .inspect-back small { font-size: 14px; color: var(--text); }
+    .inspect-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    /* ---------- PK 打擊 ---------- */
+    .arena { position: relative; }
+    .fighter { position: relative; z-index: 2; transition: filter .4s; }
+    .side.lost .card-canvas { opacity: 1; transform: none; }
+    .side.lost .fighter { filter: grayscale(1) brightness(.45); }
+    .side.won .fighter { filter: drop-shadow(0 0 26px rgba(94,234,212,.75)); }
+    .dmg { position: absolute; left: 50%; top: 38%; z-index: 5; font: 700 84px/1 var(--num); color: #fff; -webkit-text-stroke: 8px #e11d48; paint-order: stroke fill; pointer-events: none; }
+    .round b { font-variant-numeric: tabular-nums; }
+
+    /* ---------- 轉蛋 ---------- */
+    .flip-wrap { width: min(100%, 320px); }
+    .flip { width: 100%; }
+    .flip:not(.open) { cursor: pointer; }
+    .face-back { box-shadow: 0 0 calc(var(--charge, 0) * 90px) calc(var(--charge, 0) * 12px) var(--tease, #67e8f9), inset 0 0 calc(var(--charge, 0) * 120px) var(--tease, #67e8f9); }
+    .face-back span { transform: scale(calc(1 + var(--charge, 0) * .35)); }
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+    .flash { position: fixed; inset: 0; z-index: 89; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), #fff, transparent 60%); }
+
+    /* ---------- 復原提示 ---------- */
+    .snack { position: fixed; left: 50%; bottom: 24px; z-index: 61; translate: -50% 0; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 12px 12px 18px; border-radius: 14px; background: #1e293b; box-shadow: 0 20px 40px -10px rgba(0,0,0,.7); font-weight: 600; }
+    ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--spring); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+
+    @media (max-width: 760px) {
+      /* 手機：分頁放到拇指按得到的地方 */
+      .tab-dock { position: fixed; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 0; right: 0; z-index: 45; padding-inline: 10px; }
+      .tabbar { width: 100%; background: rgba(15,23,42,.94); }
+      .tab { flex: 1 1 auto; padding: 13px 4px; text-align: center; white-space: nowrap; }
+      .bout { display: flex; flex-direction: column; align-items: center; }
+      #pkRounds { width: 100%; }
+      #pkRadar { order: 9; margin-top: 20px; } /* 手機先看到比數，雷達圖放最後 */
+      .tab-pill { top: 5px; bottom: 5px; }
+      body { padding-bottom: 76px; }
+      .alert, .snack { bottom: 86px; }
+      .inspect-back { padding: 16px 18px; gap: 8px; }
+      .inspect-back h3 { font-size: 18px; }
+      .dmg { font-size: 60px; }
+    }
     @media (max-width: 760px) {
       .wrap { padding-inline: 16px; }
       .nav .wrap { height: 64px; }
@@ -284,11 +388,13 @@
       <button id="refreshAllBtn" type="button" class="btn">立即刷新</button>
       <button id="testSoundBtn" type="button" class="btn">測試提醒</button>
       <button id="notifyBtn" type="button" class="btn">開啟桌面通知</button>
+      <button id="soundBtn" type="button" class="btn">按鍵音效：開</button>
     </div>
   </section>
 
-  <div class="wrap">
+  <div class="wrap tab-dock">
     <div class="tabbar glass" role="tablist" aria-label="功能">
+      <i id="tabPill" class="tab-pill" aria-hidden="true"></i>
       <button type="button" class="tab" role="tab" id="tab-track" aria-controls="view-track" aria-selected="true">追蹤雷達</button>
       <button type="button" class="tab" role="tab" id="tab-cards" aria-controls="view-cards" aria-selected="false">實況主卡牌</button>
       <button type="button" class="tab" role="tab" id="tab-pk" aria-controls="view-pk" aria-selected="false">PK 對戰</button>
@@ -300,6 +406,23 @@
     <div><strong id="alertTitle"></strong><p id="alertMessage"></p></div>
     <button type="button" class="btn" onclick="hideAlert()">關閉</button>
   </div>
+
+  <div id="snack" class="snack" role="status" hidden><span id="snackText"></span><button id="snackUndo" type="button" class="btn">復原</button></div>
+
+  <dialog id="inspect" class="inspect" aria-label="卡片細節">
+    <div id="inspectCard" class="inspect-card">
+      <div id="inspectSpin" class="inspect-spin">
+        <div class="inspect-face"><div class="card3d-still"><canvas id="inspectCanvas" class="card-canvas" width="750" height="1050" role="img"></canvas><i class="foil"></i><i class="glare"></i></div></div>
+        <div id="inspectBack" class="inspect-face inspect-back"></div>
+      </div>
+    </div>
+    <div class="inspect-tools">
+      <button id="inspectFlip" type="button" class="btn btn-main">翻面</button>
+      <button id="inspectSave" type="button" class="btn">存成圖片</button>
+      <button id="inspectPK" type="button" class="btn">拿去 PK</button>
+      <button id="inspectClose" type="button" class="btn">放回去</button>
+    </div>
+  </dialog>
 
   <main class="wrap">
 
@@ -348,7 +471,7 @@
       <div class="view-head">
         <div>
           <h2>你的實況主卡組</h2>
-          <p>每張卡都用頻道最近的影片算出來。圓盤是 24 小時的時鐘，每一根刺是一部影片：位置是發片時間，長度是觀看數。</p>
+          <p>每張卡都用頻道最近的影片算出來。圓盤是 24 小時的時鐘，每一根刺是一部影片：位置是發片時間，長度是觀看數。點一下可以把卡片拿起來甩。</p>
         </div>
       </div>
       <details class="formula">
@@ -380,7 +503,7 @@
       <div id="arena" class="arena glass">
         <div class="side side-red" id="sideA">
           <label for="pkA">紅方</label><select id="pkA"></select>
-          <canvas id="pkCardA" class="card-canvas" width="750" height="1050" role="img"></canvas>
+          <div id="fightA" class="fighter"><div class="card3d"><canvas id="pkCardA" class="card-canvas" width="750" height="1050" role="img"></canvas><i class="foil"></i><i class="glare"></i></div></div>
         </div>
         <div class="bout">
           <canvas id="pkRadar" width="760" height="760" role="img" aria-label="雙方能力值雷達圖"></canvas>
@@ -390,7 +513,7 @@
         </div>
         <div class="side side-blue" id="sideB">
           <label for="pkB">藍方</label><select id="pkB"></select>
-          <canvas id="pkCardB" class="card-canvas" width="750" height="1050" role="img"></canvas>
+          <div id="fightB" class="fighter"><div class="card3d"><canvas id="pkCardB" class="card-canvas" width="750" height="1050" role="img"></canvas><i class="foil"></i><i class="glare"></i></div></div>
         </div>
       </div>
     </section>
@@ -405,12 +528,12 @@
       </div>
       <div class="gacha">
         <div class="stage">
-          <div id="flip" class="flip">
+          <div id="flipWrap" class="flip-wrap"><div id="flip" class="flip card3d">
             <div class="flip-inner">
               <div class="face face-back" aria-hidden="true"><span>?</span></div>
               <div id="pullFace" class="face face-front t-N"></div>
             </div>
-          </div>
+          </div></div>
           <div class="stage-actions">
             <button id="pullBtn" type="button" class="btn btn-main">抽一部影片</button>
             <a id="pullLink" class="btn" target="_blank" rel="noopener" hidden>去看這部</a>
@@ -556,6 +679,338 @@
       const p = Notification.permission;
       btn.textContent = p === 'granted' ? '桌面通知：已開啟' : p === 'denied' ? '桌面通知：被封鎖' : '開啟桌面通知';
       btn.disabled = p === 'granted';
+    }
+
+    // =========================================================================
+    // 2.5 手感工具：音效、震動、彈簧、粒子
+    // =========================================================================
+    const SOUND_KEY = 'chillplay_yt_sound';
+    let soundOn = readStore(SOUND_KEY, true);
+    const buzz = pattern => { if (soundOn) navigator.vibrate?.(pattern); };
+
+    const sfx = {
+      tone(from, to, dur, gain, type = 'sine', delay = 0) {
+        if (!soundOn) return;
+        try {
+          const ctx = getAudio(), t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(from, t);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
+          g.gain.setValueAtTime(gain, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (e) { /* 沒有聲音也不影響操作 */ }
+      },
+      noise(from, to, dur, gain) {
+        if (!soundOn) return;
+        try {
+          const ctx = getAudio(), t = ctx.currentTime;
+          const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+          src.buffer = buf;
+          f.type = 'bandpass'; f.Q.value = 1.2;
+          f.frequency.setValueAtTime(from, t);
+          f.frequency.exponentialRampToValueAtTime(to, t + dur);
+          g.gain.setValueAtTime(gain, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(f).connect(g).connect(ctx.destination);
+          src.start(t);
+        } catch (e) { /* 同上 */ }
+      },
+      down() { this.tone(420, 180, 0.045, 0.09, 'triangle'); buzz(8); },
+      up() { this.tone(520, 860, 0.05, 0.035, 'triangle'); },
+      tick() { this.tone(1500, 1100, 0.018, 0.025, 'square'); },
+      swish() { this.noise(700, 2800, 0.18, 0.12); },
+      hit() { this.tone(170, 42, 0.22, 0.4); this.noise(2400, 300, 0.12, 0.3); buzz(28); },
+      notes(freqs, gap = 0.1) { if (soundOn) playNotes(freqs, gap); }
+    };
+
+    // 所有按鈕共用：按下「咚」、放開「叮」
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.btn, .tab, .link-btn, summary, .add-info button');
+      if (!el || el.disabled) return;
+      sfx.down();
+      if (el.matches('.btn-main')) addEventListener('pointerup', () => sfx.up(), { once: true });
+    });
+
+    // 彈簧：數值會衝過頭再彈回來
+    const activeSprings = new Set();
+    let springFrame = 0, springLast = 0;
+    function runSprings(now) {
+      const dt = Math.min(0.033, (now - springLast) / 1000 || 0.016);
+      springLast = now;
+      activeSprings.forEach(s => {
+        for (let i = 0; i < 3; i++) {
+          s.v += ((s.target - s.x) * s.k - s.v * s.c) * (dt / 3);
+          s.x += s.v * (dt / 3);
+        }
+        if (Math.abs(s.v) < 0.01 && Math.abs(s.target - s.x) < 0.01) { s.x = s.target; s.v = 0; activeSprings.delete(s); }
+        s.draw();
+      });
+      springFrame = activeSprings.size ? requestAnimationFrame(runSprings) : 0;
+    }
+    function makeSpring(draw, k = 190, c = 15) {
+      const s = { x: 0, v: 0, target: 0, k, c, draw };
+      s.to = target => {
+        s.target = target;
+        if (reducedMotion()) { s.x = target; s.v = 0; draw(); return; }
+        activeSprings.add(s);
+        if (!springFrame) { springLast = performance.now(); springFrame = requestAnimationFrame(runSprings); }
+      };
+      return s;
+    }
+
+    const shake = (el, power) => {
+      if (reducedMotion()) return;
+      const frames = Array.from({ length: 9 }, (_, i) => {
+        const p = power * (1 - i / 8), a = i * 2.4;
+        return { transform: `translate(${Math.cos(a) * p}px, ${Math.sin(a) * p}px) rotate(${Math.sin(a * 1.7) * p * 0.06}deg)` };
+      });
+      el.animate(frames, { duration: 320 });
+    };
+
+    // 粒子：只有噴發時才會動，平常不耗電
+    const fx = { canvas: null, list: [], frame: 0 };
+    function burst(x, y, colors, count, speed = 9) {
+      if (reducedMotion()) return;
+      if (!fx.canvas) {
+        fx.canvas = document.createElement('canvas');
+        fx.canvas.id = 'fx';
+        document.body.append(fx.canvas);
+      }
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      if (!fx.list.length) { fx.canvas.width = innerWidth * dpr; fx.canvas.height = innerHeight * dpr; }
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random());
+        fx.list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, life: 1, fade: 0.011 + Math.random() * 0.016, size: 4 + Math.random() * 8, rot: a, spin: (Math.random() - 0.5) * 0.4, color: colors[i % colors.length] });
+      }
+      if (fx.frame) return;
+      const ctx = fx.canvas.getContext('2d');
+      let last = performance.now();
+      const step = now => {
+        const f = Math.min(3, (now - last) / 16.7);
+        last = now;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        fx.list = fx.list.filter(p => p.life > 0);
+        fx.list.forEach(p => {
+          p.vx *= 0.975 ** f; p.vy = p.vy * 0.975 ** f + 0.22 * f;
+          p.x += p.vx * f; p.y += p.vy * f; p.rot += p.spin * f; p.life -= p.fade * f;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        });
+        fx.frame = fx.list.length ? requestAnimationFrame(step) : 0;
+      };
+      fx.frame = requestAnimationFrame(step);
+    }
+    const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+    // 卡片跟著游標傾斜、反光
+    const tilts = new WeakMap();
+    function tiltOf(el) {
+      if (!tilts.has(el)) {
+        const t = {};
+        const draw = () => {
+          const rest = Math.abs(t.x.x) + Math.abs(t.y.x) + Math.abs(t.on.x) < 0.02;
+          el.style.transform = rest ? '' : `perspective(900px) rotateX(${t.x.x}deg) rotateY(${t.y.x}deg) scale(${1 + t.on.x * 0.045})`;
+          el.style.setProperty('--mx', `${50 + t.y.x * 2.8}%`);
+          el.style.setProperty('--my', `${50 - t.x.x * 2.8}%`);
+          el.style.setProperty('--on', Math.max(0, t.on.x).toFixed(3));
+        };
+        t.x = makeSpring(draw); t.y = makeSpring(draw); t.on = makeSpring(draw);
+        tilts.set(el, t);
+      }
+      return tilts.get(el);
+    }
+    let tilted = null;
+    function setTilt(el, e) {
+      if (tilted && tilted !== el) { const t = tiltOf(tilted); t.x.to(0); t.y.to(0); t.on.to(0); }
+      tilted = el;
+      if (!el) return;
+      const r = el.parentElement.getBoundingClientRect(), t = tiltOf(el);
+      t.y.to(((e.clientX - r.left) / el.offsetWidth - 0.5) * 28);
+      t.x.to(-((e.clientY - r.top) / el.offsetHeight - 0.5) * 24);
+      t.on.to(1);
+    }
+
+    // 背景極光、頻道邊框都跟著游標
+    const drift = { x: makeSpring(() => moveAurora(), 30, 9), y: makeSpring(() => moveAurora(), 30, 9) };
+    const moveAurora = () => { document.querySelector('.aurora').style.transform = `translate(${drift.x.x}px, ${drift.y.x}px)`; };
+
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' && !tilted) return;
+      setTilt(e.target.closest?.('.card3d') || null, e);
+      if (e.pointerType === 'touch') return;
+      if (!reducedMotion()) {
+        drift.x.to((0.5 - e.clientX / innerWidth) * 70);
+        drift.y.to((0.5 - e.clientY / innerHeight) * 50);
+      }
+      const panel = e.target.closest?.('.channel');
+      if (panel) {
+        const r = panel.getBoundingClientRect();
+        panel.style.setProperty('--px', `${e.clientX - r.left}px`);
+        panel.style.setProperty('--py', `${e.clientY - r.top}px`);
+      }
+    }, { passive: true });
+    document.addEventListener('pointerdown', e => {
+      const card = e.target.closest('.card3d');
+      if (card && e.pointerType === 'touch') setTilt(card, e);
+    });
+    ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (e.pointerType === 'touch') setTilt(null); }));
+    document.documentElement.addEventListener('pointerleave', () => setTilt(null));
+
+    // 24 小時長條：滑過去會浮起來並顯示那個小時的數量
+    let hoverHour = null;
+    function endHours() {
+      if (!hoverHour) return;
+      hoverHour.bars.querySelectorAll('i').forEach(i => i.style.removeProperty('--lift'));
+      hoverHour.label.innerHTML = hoverHour.text;
+      hoverHour = null;
+    }
+    document.addEventListener('pointermove', e => {
+      const bars = e.target.closest?.('.hours-bars');
+      if (!bars) return endHours();
+      const r = bars.getBoundingClientRect();
+      const pos = ((e.clientX - r.left) / r.width) * 24, h = Math.max(0, Math.min(23, Math.floor(pos)));
+      if (hoverHour?.bars !== bars) {
+        endHours();
+        const label = bars.previousElementSibling;
+        hoverHour = { bars, label, text: label.innerHTML, h: -1 };
+      }
+      [...bars.children].forEach((s, i) => s.firstElementChild.style.setProperty('--lift', Math.max(0, 1 - Math.abs(i + 0.5 - pos) / 3).toFixed(2)));
+      if (hoverHour.h !== h) {
+        hoverHour.h = h;
+        hoverHour.label.innerHTML = `<strong>${h} 點到 ${h + 1} 點，發過 ${bars.children[h].dataset.n} 部</strong>`;
+        sfx.tick();
+      }
+    }, { passive: true });
+
+    // 清單變動時，其他面板順順地補位
+    function smoothly(change) {
+      if (!document.startViewTransition || reducedMotion() || document.hidden) return change();
+      document.startViewTransition(change);
+    }
+
+    let snackTimer = 0;
+    function showSnack(text, undo) {
+      $('snackText').textContent = text;
+      $('snackUndo').onclick = () => { $('snack').hidden = true; undo(); };
+      $('snack').hidden = false;
+      clearTimeout(snackTimer);
+      snackTimer = setTimeout(() => { $('snack').hidden = true; }, 7000);
+    }
+
+    // =========================================================================
+    // 2.6 拿起卡片：可以甩、可以翻面
+    // =========================================================================
+    const held = { id: null, from: null, drag: null, moved: 0 };
+    const drawHeld = () => {
+      const el = $('inspectSpin');
+      el.style.transform = `rotateX(${held.rx.x}deg) rotateY(${held.ry.x}deg)`;
+      const lean = ((((held.ry.x + 90) % 180) + 180) % 180) - 90; // 轉多少就反光多少
+      el.style.setProperty('--mx', `${50 + lean * 1.1}%`);
+      el.style.setProperty('--my', `${50 - held.rx.x * 2}%`);
+      el.style.setProperty('--on', Math.min(1, 0.25 + Math.abs(lean) / 30 + Math.abs(held.rx.x) / 25).toFixed(2));
+    };
+    held.ry = makeSpring(drawHeld, 90, 11);
+    held.rx = makeSpring(drawHeld, 120, 12);
+
+    function openCard(id) {
+      const card = buildCard(trackedChannels.find(c => c.id === id));
+      held.id = id;
+      held.from = document.querySelector(`#deck [data-id="${id}"] .card3d`);
+      drawCard($('inspectCanvas'), card);
+      const back = $('inspectBack');
+      back.style.setProperty('--c', card.attr.color);
+      back.innerHTML = `<h3>${escapeHTML(card.name)}</h3><ul>${STATS.map(s => `
+        <li><div class="row"><span>${s.label}</span><b>${showStat(card.stats[s.key])}</b></div>
+        <div class="bar"><i style="width:${card.stats[s.key] ?? 0}%"></i></div><small>${card.facts[s.key]}</small></li>`).join('')}</ul>`;
+      held.ry.x = held.ry.target = held.rx.x = held.rx.target = 0;
+      drawHeld();
+      $('inspect').showModal();
+      sfx.swish();
+      flyCard(false);
+    }
+
+    function flyCard(out) {
+      if (reducedMotion() || !held.from?.isConnected) return Promise.resolve();
+      const a = held.from.getBoundingClientRect(), b = $('inspectCard').getBoundingClientRect();
+      const small = { transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})` };
+      const frames = out ? [{ transform: 'none' }, small] : [small, { transform: 'none' }];
+      const easing = !out && CSS.supports('transition-timing-function', 'linear(0, 1)') ? 'linear(0, .3 11%, .82 26%, 1.07 41%, 1.08 48%, 1.01 65%, 1)' : 'ease-in';
+      return $('inspectCard').animate(frames, { duration: out ? 190 : 560, easing }).finished.catch(() => {});
+    }
+
+    async function closeCard() {
+      if (!$('inspect').open || held.closing) return;
+      held.closing = true;
+      held.ry.to(Math.round(held.ry.x / 360) * 360);
+      await flyCard(true);
+      $('inspect').close();
+      held.closing = false;
+      held.from?.focus?.({ preventScroll: true });
+    }
+
+    function flipHeld() {
+      sfx.swish();
+      held.ry.to(Math.round(held.ry.target / 180) * 180 + 180);
+    }
+
+    function wireInspector() {
+      const el = $('inspectCard');
+      el.addEventListener('pointerdown', e => {
+        el.setPointerCapture(e.pointerId);
+        held.drag = { x: e.clientX, y: e.clientY, ry: held.ry.x, t: performance.now(), v: 0, lx: e.clientX };
+        held.moved = 0;
+        sfx.down();
+      });
+      el.addEventListener('pointermove', e => {
+        const d = held.drag;
+        if (!d) return;
+        const now = performance.now();
+        held.moved = Math.max(held.moved, Math.hypot(e.clientX - d.x, e.clientY - d.y));
+        d.v = 0.7 * d.v + 0.3 * ((e.clientX - d.lx) / Math.max(1, now - d.t));
+        d.lx = e.clientX; d.t = now;
+        activeSprings.delete(held.ry); activeSprings.delete(held.rx);
+        held.ry.x = d.ry + (e.clientX - d.x) * 0.55;
+        held.rx.x = Math.max(-28, Math.min(28, (d.y - e.clientY) * 0.18));
+        drawHeld();
+      });
+      const release = () => {
+        const d = held.drag;
+        if (!d) return;
+        held.drag = null;
+        held.rx.to(0);
+        if (held.moved < 6) return flipHeld();
+        const fling = Math.max(-4, Math.min(4, d.v)); // 用力甩會多轉幾圈
+        held.ry.v = fling * 420;
+        held.ry.to(Math.round((held.ry.x + fling * 170) / 180) * 180);
+        if (Math.abs(fling) > 0.5) sfx.swish();
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+      $('inspectFlip').addEventListener('click', flipHeld);
+      $('inspectClose').addEventListener('click', closeCard);
+      $('inspectSave').addEventListener('click', () => saveCardImage(held.id));
+      $('inspectPK').addEventListener('click', async () => { await closeCard(); challenge(held.id); });
+      $('inspect').addEventListener('cancel', e => { e.preventDefault(); closeCard(); });
+      $('inspect').addEventListener('click', e => { if (e.target === $('inspect')) closeCard(); });
+    }
+
+    function movePill() {
+      const tab = document.querySelector('.tab[aria-selected="true"]');
+      $('tabPill').style.width = `${tab.offsetWidth}px`;
+      $('tabPill').style.transform = `translateX(${tab.offsetLeft}px)`;
     }
 
     // =========================================================================
@@ -875,28 +1330,33 @@
       const interval = Math.max(0.05, habits.avgIntervalDays, habits.daysSinceLast / 2);
       const grind = videos.length < 2 ? null : clampScore(85 - 53 * Math.log10(interval));
 
+      const n = videos.length;
+      const facts = { grind: `平均 ${habits.avgIntervalDays.toFixed(1)} 天發一部`, steady: '影片太少，還算不出來', night: '', burst: '目前拿不到觀看數' };
       let steady = null;
       if (videos.length >= 4) {
         const gaps = videos.slice(1).map((v, i) => (videos[i].pubDate - v.pubDate) / DAY);
         const m = mean(gaps);
         const sd = Math.sqrt(mean(gaps.map(g => (g - m) ** 2)));
+        facts.steady = `每次間隔大約差 ${sd.toFixed(1)} 天`;
         steady = clampScore(100 / (1 + sd / Math.max(m, 0.01)));
       }
 
       const nightCount = videos.filter(v => { const h = v.pubDate.getHours(); return h >= 22 || h < 6; }).length;
       const night = clampScore((nightCount / videos.length) * 100);
 
+      facts.night = `${n} 部裡有 ${nightCount} 部在深夜發`;
       const avgViews = averageViews(videos);
       const maxViews = Math.max(...videos.map(v => v.views ?? 0));
       const burst = avgViews ? clampScore(20 + 80 * Math.log(maxViews / avgViews) / Math.log(6)) : null;
 
+      if (avgViews) facts.burst = `最紅的一部是平均的 ${(maxViews / avgViews).toFixed(1)} 倍`;
       const stats = { grind, steady, night, burst };
       const known = STATS.filter(s => stats[s.key] != null);
       const total = Math.round(known.reduce((sum, s) => sum + stats[s.key] * s.weight, 0) / known.reduce((sum, s) => sum + s.weight, 0));
       const best = known.reduce((a, b) => (stats[b.key] > stats[a.key] ? b : a));
 
       return {
-        id: ch.id, name: nameOf(ch), stats, total, videos, maxViews,
+        id: ch.id, name: nameOf(ch), stats, facts, total, videos, maxViews,
         tier: total >= 80 ? 'SSR' : total >= 65 ? 'SR' : total >= 50 ? 'R' : 'N',
         title: habits.daysSinceLast >= 14 ? '失蹤人口' : best.title,
         attr: ATTRS[habits.peakIndex]
@@ -1073,6 +1533,7 @@
       ctx.stroke();
       ctx.restore();
 
+      if (canvas.parentElement) canvas.parentElement.dataset.tier = card.tier;
       canvas.setAttribute('aria-label', `${card.name}，${card.tier}，總分 ${card.total}，${STATS.map(s => s.label + ' ' + showStat(card.stats[s.key])).join('，')}`);
     }
 
@@ -1099,12 +1560,12 @@
       const deck = $('deck');
       if (cards.length === 0) {
         deck.innerHTML = '';
-        deck.insertAdjacentHTML('beforeend', `<div class="empty" style="grid-column:1/-1"><strong>還沒有卡片</strong>追蹤一個頻道，讀到影片後就會變成卡。<br><button type="button" class="btn btn-main" onclick="showView('track')">去新增頻道</button></div>`);
+        deck.insertAdjacentHTML('beforeend', `<div class="empty" style="grid-column:1/-1"><strong>還沒有卡片</strong>追蹤一個頻道，讀到影片後就會變成卡。<br><button type="button" class="btn btn-main" onclick="goView('track')">去新增頻道</button></div>`);
         return;
       }
       deck.innerHTML = cards.map(c => `
         <div class="deck-item" data-id="${c.id}">
-          <div class="card-tilt"><canvas class="card-canvas" width="750" height="1050" role="img"></canvas></div>
+          <button type="button" class="card3d card-open" onclick="openCard('${c.id}')" title="拿起來看"><canvas class="card-canvas" width="750" height="1050" role="img"></canvas><i class="foil"></i><i class="glare"></i></button>
           <div class="deck-actions">
             <button type="button" class="btn" onclick="saveCardImage('${c.id}')">存成圖片</button>
             <button type="button" class="btn" onclick="challenge('${c.id}')">拿去 PK</button>
@@ -1112,18 +1573,6 @@
         </div>`).join('');
       deck.querySelectorAll('canvas').forEach((cv, i) => drawCard(cv, cards[i]));
     }
-
-    // 滑鼠移到卡片上會跟著傾斜
-    $('deck').addEventListener('pointermove', e => {
-      const cv = e.target.closest('.card-canvas');
-      if (!cv || e.pointerType !== 'mouse' || reducedMotion()) return;
-      const r = cv.parentElement.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      cv.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
-    });
-    $('deck').addEventListener('pointerout', e => {
-      if (e.target.classList.contains('card-canvas')) e.target.style.transform = '';
-    });
 
     // =========================================================================
     // 7. PK 對戰
@@ -1139,6 +1588,7 @@
       if (cards.length < 2) return;
 
       const options = cards.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+      if ($('pkA').innerHTML === options) return redrawCards();
       const [prevA, prevB] = [$('pkA').value, $('pkB').value];
       const has = id => cards.some(c => c.id === id);
       $('pkA').innerHTML = $('pkB').innerHTML = options;
@@ -1155,8 +1605,7 @@
       const [a, b] = pkCards();
       drawCard($('pkCardA'), a);
       drawCard($('pkCardB'), b);
-      $('sideA').classList.remove('lost');
-      $('sideB').classList.remove('lost');
+      ['sideA', 'sideB'].forEach(id => $(id).classList.remove('lost', 'won'));
       drawRadar(a, b, STATS.map(() => 0));
       $('pkRounds').innerHTML = STATS.map(s => `
         <div class="round"><b>-</b><div class="meter l"><i></i></div><span>${s.label}</span><div class="meter r"><i></i></div><b>-</b></div>`).join('');
@@ -1203,12 +1652,34 @@
       const grow = STATS.map(() => 0);
       const rows = $('pkRounds').children;
 
+      // 開場：兩張卡衝到中間相撞
+      if (!quick) {
+        const A = $('fightA'), B = $('fightB');
+        const topNow = A.getBoundingClientRect().top;
+        if (topNow < 70 || topNow > innerHeight * 0.55) {
+          scrollTo({ top: scrollY + topNow - 150, behavior: 'smooth' });
+          await wait(450);
+          if (run !== pkRun) return;
+        }
+        const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+        const reach = (rb.left - ra.right) / 2 + 6;
+        const lunge = d => [{ transform: 'none' }, { transform: `translateX(${-d * 0.14}px) rotate(${-d / 90}deg)`, offset: 0.38, easing: 'cubic-bezier(.7,0,1,.6)' }, { transform: `translateX(${d}px) rotate(${d / 45}deg)`, offset: 0.6, easing: 'cubic-bezier(0,.7,.2,1)' }, { transform: 'none' }];
+        sfx.swish();
+        A.animate(lunge(reach), { duration: 820 });
+        B.animate(lunge(-reach), { duration: 820 });
+        await wait(490);
+        if (run !== pkRun) return;
+        sfx.hit();
+        shake($('arena'), 14);
+        burst((ra.right + rb.left) / 2, ra.top + ra.height / 2, ['#fff', a.attr.color, b.attr.color, '#fde047'], 60, 12);
+        await wait(420);
+        if (run !== pkRun) return;
+      }
+
       for (let i = 0; i < STATS.length; i++) {
         const key = STATS[i].key, va = a.stats[key], vb = b.stats[key];
         const [numA, numB] = rows[i].querySelectorAll('b');
         const [barA, barB] = rows[i].querySelectorAll('i');
-        numA.textContent = showStat(va);
-        numB.textContent = showStat(vb);
         barA.style.width = `${va ?? 0}%`;
         barB.style.width = `${vb ?? 0}%`;
         const t0 = performance.now();
@@ -1218,13 +1689,15 @@
           const p = quick ? 1 : Math.min(1, (performance.now() - t0) / 450);
           grow[i] = 1 - (1 - p) ** 3;
           drawRadar(a, b, grow);
+          numA.textContent = va == null ? '?' : Math.round(va * grow[i]);
+          numB.textContent = vb == null ? '?' : Math.round(vb * grow[i]);
         } while (grow[i] < 1);
         // 有一方缺資料就不計勝負
         if (va != null && vb != null && va !== vb) {
           if (va > vb) { winA++; numA.classList.add('win'); } else { winB++; numB.classList.add('win'); }
-          playNotes([va > vb ? 392 : 330]);
+          strike(va > vb ? 'A' : 'B', Math.abs(va - vb));
         }
-        if (!quick) await wait(350);
+        if (!quick) await wait(480);
         if (run !== pkRun) return;
       }
 
@@ -1236,19 +1709,39 @@
       } else {
         const winner = diff > 0 ? a : b;
         $(diff > 0 ? 'sideB' : 'sideA').classList.add('lost');
+        const champ = $(diff > 0 ? 'sideA' : 'sideB');
+        champ.classList.add('won');
+        burst(...centerOf(champ.querySelector('canvas')), [winner.attr.color, '#fff', '#5eead4', '#fde047'], 110, 14);
+        buzz([30, 40, 60]);
         const detail = byTotal
           ? `${winA} 比 ${winB} 平手，總分 ${Math.max(a.total, b.total)} 比 ${Math.min(a.total, b.total)} 勝出`
           : `${Math.max(winA, winB)} 比 ${Math.min(winA, winB)} 拿下對戰`;
         verdict.innerHTML = `${escapeHTML(winner.name)} 獲勝<small>${detail}</small>`;
-        playNotes([523, 659, 784], 0.1);
+        sfx.notes([523, 659, 784, 1047], 0.09);
       }
       $('pkStart').textContent = '再打一次';
       $('pkStart').disabled = false;
       pkActive = false;
     }
 
+    // 贏的一方撞過去，輸的一方被打退並跳出差距
+    function strike(side, gap) {
+      sfx.hit();
+      if (reducedMotion()) return;
+      const winner = $(`fight${side}`), loser = $(side === 'A' ? 'fightB' : 'fightA'), dir = side === 'A' ? 1 : -1;
+      const power = 10 + Math.min(40, gap * 0.6);
+      winner.animate([{ transform: 'none' }, { transform: `translateX(${dir * 26}px) rotate(${dir * 2}deg)`, offset: 0.25 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      loser.animate([{ transform: 'none' }, { transform: `translateX(${dir * power}px) rotate(${dir * power / 6}deg)`, offset: 0.22 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
+      burst(...centerOf(loser), ['#fff', '#fb7185', '#fde047'], 14 + Math.round(gap / 4), 8);
+      const pop = document.createElement('div');
+      pop.className = 'dmg';
+      pop.textContent = `-${gap}`;
+      loser.append(pop);
+      pop.animate([{ transform: 'translate(-50%, 0) scale(.3)', opacity: 0 }, { transform: 'translate(-50%, -20px) scale(1.25)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -30px) scale(1)', opacity: 1, offset: 0.65 }, { transform: 'translate(-50%, -90px) scale(.9)', opacity: 0 }], { duration: 850, easing: 'ease-out' }).finished.finally(() => pop.remove());
+    }
+
     function challenge(id) {
-      showView('pk');
+      goView('pk');
       if ($('arena').hidden) return;
       const other = $('pkB').value === id ? $('pkA').value : $('pkB').value;
       $('pkA').value = id;
@@ -1314,7 +1807,8 @@
       const quick = reducedMotion();
       const wasOpen = flip.classList.contains('open');
       flip.classList.remove('open', 'burst');
-      if (wasOpen && !quick) await wait(500);
+      if (wasOpen) sfx.swish();
+      if (wasOpen && !quick) await wait(420);
       const face = $('pullFace');
       face.className = `face face-front t-${pick.tier}`;
       face.innerHTML = `
@@ -1322,15 +1816,44 @@
         <img src="${escapeHTML(pick.thumbnail)}" alt="">
         <h3>${escapeHTML(pick.title)}</h3>
         <p>${escapeHTML(pick.channel)}</p>`;
+      const TEASE = { SSR: '#ffc93d', SR: '#b79bff', R: '#67e8f9', N: '#94a3b8', X: '#94a3b8' };
       if (!quick) {
-        flip.classList.add('charging');
-        playNotes([262, 294, 330, 349], 0.15);
-        await wait(pick.tier === 'SSR' ? 1200 : 650);
-        flip.classList.remove('charging');
+        // 蓄力：越抖越大，過一半光的顏色會先透露稀有度
+        const back = flip.querySelector('.face-back'), wrap = $('flipWrap');
+        const time = pick.tier === 'SSR' ? 1500 : pick.tier === 'SR' ? 1150 : 850;
+        sfx.tone(130, pick.tier === 'SSR' ? 900 : 480, time / 1000, 0.09, 'sawtooth');
+        const t0 = performance.now();
+        await new Promise(done => {
+          const step = now => {
+            const p = Math.min(1, (now - t0) / time);
+            back.style.setProperty('--charge', (p * p).toFixed(3));
+            back.style.setProperty('--tease', p > 0.55 ? TEASE[pick.tier] : '#67e8f9');
+            const amp = p * p * 9;
+            wrap.style.transform = `translate(${(Math.random() - 0.5) * amp}px, ${(Math.random() - 0.5) * amp}px) rotate(${(Math.random() - 0.5) * amp * 0.5}deg) scale(${1 - p * 0.05})`;
+            if (p < 1 && !document.hidden) return requestAnimationFrame(step);
+            wrap.style.transform = '';
+            back.style.setProperty('--charge', 0);
+            done();
+          };
+          requestAnimationFrame(step);
+        });
+        const [x, y] = centerOf(flip);
+        const count = { SSR: 170, SR: 80, R: 34, N: 14, X: 14 }[pick.tier];
+        burst(x, y, [TEASE[pick.tier], '#fff', '#5eead4'], count, pick.tier === 'SSR' ? 18 : 10);
+        if (pick.tier === 'SSR' || pick.tier === 'SR') {
+          const flash = document.createElement('div');
+          flash.className = 'flash';
+          flash.style.setProperty('--x', `${x}px`);
+          flash.style.setProperty('--y', `${y}px`);
+          document.body.append(flash);
+          flash.animate([{ opacity: 0.7 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }).finished.finally(() => flash.remove());
+          shake(document.querySelector('main'), pick.tier === 'SSR' ? 12 : 5);
+        }
+        sfx.hit();
       }
       flip.classList.add('open');
-      if (pick.tier === 'SSR') flip.classList.add('burst');
-      playNotes(pick.tier === 'SSR' ? [523, 659, 784, 1047] : [523, 659], 0.1);
+      if (pick.tier === 'SSR') { flip.classList.add('burst'); buzz([40, 30, 40, 30, 90]); }
+      sfx.notes(pick.tier === 'SSR' ? [523, 659, 784, 1047, 1319] : pick.tier === 'SR' ? [523, 659, 784] : [523, 659], 0.09);
 
       $('pullLink').href = pick.link;
       $('pullLink').hidden = false;
@@ -1373,7 +1896,7 @@
       const most = Math.max(...hours);
 
       return `
-        <article class="channel ${isNew ? 'new' : ''}">
+        <article class="channel ${isNew ? 'new' : ''}" style="view-transition-name: ch-${ch.id}">
           <div class="ch-head">
             <div>
               <h2>${escapeHTML(nameOf(ch))}</h2>
@@ -1400,7 +1923,7 @@
           <div class="hours">
             <p class="hours-label">近 ${sampleSize} 部影片，<strong>${peakSlot.pct}% 在${peakSlot.label}發片</strong></p>
             <div class="hours-bars" role="img" aria-label="24 小時發片分布，最常在${peakSlot.label}">
-              ${hours.map((n, h) => `<i class="${SLOT_OF(h) === peakIndex ? 'peak' : ''}" style="height:${(n / most) * 100}%" title="${h} 點：${n} 部"></i>`).join('')}
+              ${hours.map((n, h) => `<span data-n="${n}"><i class="${n ? '' : 'none '}${SLOT_OF(h) === peakIndex ? 'peak' : ''}" style="height:${(n / most) * 100}%"></i></span>`).join('')}
             </div>
             <div class="hours-axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
           </div>
@@ -1441,20 +1964,34 @@
     }
 
     function removeChannel(channelId) {
-      trackedChannels = trackedChannels.filter(c => c.id !== channelId);
+      const index = trackedChannels.findIndex(c => c.id === channelId);
+      if (index < 0) return;
+      const ch = trackedChannels[index], feed = feeds[channelId], name = nameOf(ch);
+      const refresh = () => {
+        saveChannels();
+        saveFeeds();
+        pkRun++; pkActive = false;
+        smoothly(renderEverything);
+      };
+      trackedChannels.splice(index, 1);
       delete feeds[channelId];
       delete feedErrors[channelId];
-      saveChannels();
-      saveFeeds();
-      pkRun++; pkActive = false;
-      renderEverything();
+      refresh();
+      showSnack(`已移除 ${name}`, () => {
+        if (trackedChannels.some(c => c.id === channelId)) return;
+        trackedChannels.splice(index, 0, ch);
+        if (feed) feeds[channelId] = feed;
+        refresh();
+        if (!feed) refreshFeeds([channelId]);
+      });
     }
 
     async function addChannel(id, alias) {
       trackedChannels.unshift({ id, alias, lastSeenVideoId: null, addedAt: Date.now() });
       saveChannels();
-      renderTracker();
+      smoothly(renderTracker);
       await refreshFeeds([id]);
+      if (feeds[id]) { sfx.notes([523, 784], 0.08); buzz(20); }
       if (feeds[id]) { await loadCardFonts(allCards()); renderDeck(); renderPK(); }
     }
 
@@ -1478,16 +2015,36 @@
         $(`tab-${v}`).setAttribute('aria-selected', v === name);
         $(`tab-${v}`).tabIndex = v === name ? 0 : -1;
       });
+      movePill();
       if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
     }
 
+    let currentView = 0;
+    function goView(name) {
+      const next = VIEWS.indexOf(name), dir = Math.sign(next - currentView);
+      showView(name);
+      const top = document.querySelector('main').offsetTop - 160;
+      if (scrollY > top) scrollTo({ top });
+      if (dir && !reducedMotion()) {
+        if (name === 'cards') {
+          // 發牌
+          document.querySelectorAll('.deck-item').forEach((el, i) => el.animate(
+            [{ transform: `translate(${-60 - i * 40}px, 120px) rotate(${-14 + i * 3}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+            { duration: 420, delay: Math.min(i, 10) * 65, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'backwards' }));
+        } else {
+          $(`view-${name}`).animate([{ transform: `translateX(${dir * 46}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,1,.3,1)' });
+        }
+      }
+      currentView = next;
+    }
+
     VIEWS.forEach((v, i) => {
-      $(`tab-${v}`).addEventListener('click', () => showView(v));
+      $(`tab-${v}`).addEventListener('click', () => goView(v));
       $(`tab-${v}`).addEventListener('keydown', e => {
         const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
         if (!step) return;
         const next = VIEWS[(i + step + VIEWS.length) % VIEWS.length];
-        showView(next);
+        goView(next);
         $(`tab-${next}`).focus();
       });
     });
@@ -1584,6 +2141,13 @@
     $('pkB').addEventListener('change', () => onPickSide('pkB', 'pkA'));
     $('pkStart').addEventListener('click', startPK);
     $('pullBtn').addEventListener('click', pullVideo);
+    $('flip').addEventListener('click', () => { if (!$('flip').classList.contains('open')) pullVideo(); });
+    wireInspector();
+    window.addEventListener('resize', movePill);
+
+    const showSound = () => { $('soundBtn').textContent = `按鍵音效：${soundOn ? '開' : '關'}`; $('soundBtn').setAttribute('aria-pressed', soundOn); };
+    $('soundBtn').addEventListener('click', () => { soundOn = !soundOn; writeStore(SOUND_KEY, soundOn); showSound(); if (soundOn) sfx.up(); });
+    showSound();
 
     // =========================================================================
     // 12. 掛網監控（用實際時間計算，分頁在背景被瀏覽器降速也不會拖延）
@@ -1612,6 +2176,8 @@
     loadState();
     updateNotifyBtn();
     showView(location.hash.slice(1));
+    currentView = Math.max(0, VIEWS.indexOf(location.hash.slice(1)));
+    document.fonts.ready.then(movePill);
     renderEverything();
     refreshFeeds().then(() => loadCardFonts(allCards())).then(() => { renderDeck(); renderPK(); });
   </script>
