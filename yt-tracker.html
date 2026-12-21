@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>實況主追蹤與肝指數雷達 | 宅娛樂中控台</title>
+  <meta name="description" content="專為3C遊戲與實況觀眾打造的輕量追蹤工具：輸入頻道ID即可掛網監控新片通知、一鍵直達直播間，並自動分析實況主肝指數與出沒黃金時段，還能變成卡牌對戰與影片轉蛋。" />
+  
+  <!-- Favicon & OG 社群分享卡 -->
+  <link rel="icon" type="image/png" href="favicon2.png" />
+  <link rel="apple-touch-icon" href="favicon2.png" />
+  <meta property="og:title" content="實況主追蹤與肝指數雷達 | 宅娛樂中控台" />
+  <meta property="og:description" content="免註冊掛網追蹤實況主新片動態，自動分析肝指數稱號與黃金出沒時段！" />
+  <meta property="og:image" content="https://steve02152011.github.io/firstweb/og.jpg" />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3WBLJB66GN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3WBLJB66GN');
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #020617;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
+      50% { box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.25); }
+    }
+    .new-video-glow {
+      border-color: rgba(6, 182, 212, 0.85);
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    /* ---------- 分頁 ---------- */
+    .tabbar { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .tabbar::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: none; padding: 10px 16px 12px; font-size: 15px; font-weight: 700; color: #94a3b8;
+      border-bottom: 3px solid transparent; transition: color .15s, border-color .15s;
+    }
+    .tab:hover { color: #e2e8f0; }
+    .tab[aria-selected="true"] { color: #fff; border-color: #22c7f2; }
+    :where(button, a, select, input, summary):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .view-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+    .view-head h2 { font-size: 26px; font-weight: 900; line-height: 1.25; }
+    .view-head p { color: #a9b6c9; font-size: 14px; margin-top: 4px; max-width: 46em; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px;
+      border-radius: 8px; font-size: 14px; font-weight: 700; background: #1e293b; color: #e2e8f0; transition: background .15s;
+    }
+    .btn:hover { background: #334155; }
+    .btn-main { background: #fff; color: #0b1020; }
+    .btn-main:hover { background: #d5e6f5; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .empty { padding: 56px 20px; text-align: center; color: #a9b6c9; border: 2px dashed #334155; border-radius: 12px; }
+    .empty strong { display: block; color: #fff; font-size: 18px; margin-bottom: 6px; }
+    .empty .btn { margin-top: 16px; }
+
+    /* ---------- 卡牌 ---------- */
+    .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 32px 24px; }
+    .deck-item { max-width: 340px; width: 100%; margin: 0 auto; }
+    .card-tilt { perspective: 900px; }
+    .card-canvas { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 6%/4.3%; transition: transform .18s ease-out; }
+    .deck-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .formula { margin-bottom: 20px; font-size: 14px; color: #a9b6c9; }
+    .formula summary { cursor: pointer; font-weight: 700; color: #e2e8f0; }
+    .formula dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 12px 0 28px; max-width: 60em; }
+    .formula dt { color: #fff; font-weight: 700; }
+
+    /* ---------- PK ---------- */
+    .arena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .side label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .side select {
+      width: 100%; min-height: 42px; padding: 0 10px; margin-bottom: 12px; border-radius: 8px; font-size: 15px;
+      background: #0f172a; color: #fff; border: 2px solid var(--side);
+    }
+    .side-red { --side: #ff5a68; } .side-blue { --side: #4da3ff; }
+    .side label { color: var(--side); }
+    .side .card-canvas { transition: opacity .4s, transform .4s; }
+    .side.lost .card-canvas { opacity: .32; transform: scale(.95); }
+    .bout { text-align: center; }
+    #pkRadar { width: 100%; max-width: 380px; aspect-ratio: 1; margin: 0 auto; display: block; }
+    .round { display: grid; grid-template-columns: 52px 1fr 64px 1fr 52px; gap: 8px; align-items: center; padding: 5px 0; }
+    .round b { font: 700 32px/1 'Barlow Condensed', sans-serif; color: #64748b; transition: color .3s; }
+    .round span { font-size: 14px; font-weight: 700; color: #cbd5e1; }
+    .meter { height: 10px; background: #1e293b; overflow: hidden; display: flex; }
+    .meter.l { justify-content: flex-end; }
+    .meter i { display: block; width: 0; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+    .meter.l i { background: #ff5a68; } .meter.r i { background: #4da3ff; }
+    .round b.win { color: #fff; }
+    #pkVerdict { min-height: 76px; margin: 14px 0; font-size: 24px; font-weight: 900; line-height: 1.35; }
+    #pkVerdict small { display: block; font-size: 14px; font-weight: 500; color: #a9b6c9; }
+
+    /* ---------- 轉蛋 ---------- */
+    #view-gacha { overflow-x: clip; }
+    .gacha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .flip { width: min(100%, 320px); aspect-ratio: 5 / 7; perspective: 1200px; position: relative; }
+    .flip-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.3,.5,1); }
+    .flip.open .flip-inner { transform: rotateY(180deg); }
+    .flip.charging .flip-inner { animation: charge .11s linear infinite alternate; }
+    @keyframes charge { from { transform: rotate(-1.6deg) } to { transform: rotate(1.6deg) scale(1.02) } }
+    .face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .face-back {
+      display: grid; place-items: center; color: #22c7f2; background: #101a33; border: 10px solid #22c7f2;
+      background-image: repeating-conic-gradient(from 0deg, #16234a 0 7.5deg, #101a33 7.5deg 15deg);
+    }
+    .face-back span { font: 700 150px/1 'Barlow Condensed', sans-serif; }
+    .face-front { transform: rotateY(180deg); background: var(--tier); color: #0b1020; padding: 14px; display: flex; flex-direction: column; }
+    .face-front .tier { font: 700 58px/.9 'Barlow Condensed', sans-serif; display: flex; justify-content: space-between; align-items: end; padding: 2px 4px 10px; }
+    .face-front .tier small { font: 700 14px/1.3 'Noto Sans TC', sans-serif; text-align: right; }
+    .face-front img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0b1020; border-radius: 6px; }
+    .face-front h3 { font-size: 17px; line-height: 1.45; font-weight: 900; margin: 12px 4px 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .face-front p { margin: auto 4px 2px; font-size: 14px; font-weight: 700; }
+    .t-SSR { --tier: #ffc93d; } .t-SR { --tier: #b79bff; } .t-R { --tier: #5fd0f3; } .t-N { --tier: #b8c4d4; } .t-X { --tier: #b8c4d4; }
+    .flip.burst::before {
+      content: ''; position: absolute; inset: -28%; z-index: -1; pointer-events: none; border-radius: 50%;
+      background: repeating-conic-gradient(#ffc93d 0 6deg, transparent 6deg 18deg);
+      -webkit-mask: radial-gradient(closest-side, #000 45%, transparent); mask: radial-gradient(closest-side, #000 45%, transparent);
+      animation: burst 1.6s ease-out both;
+    }
+    @keyframes burst { from { opacity: 0; transform: scale(.4) rotate(-30deg) } 30% { opacity: .9 } to { opacity: .35; transform: scale(1) rotate(20deg) } }
+    .stage-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .odds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 32px; }
+    .odds div { border-top: 5px solid var(--tier); padding-top: 8px; font-size: 13px; color: #a9b6c9; }
+    .odds b { display: block; font: 700 30px/1.1 'Barlow Condensed', sans-serif; color: #fff; }
+    .gacha h3.sub { font-size: 17px; font-weight: 900; }
+    .pulls a { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 14px; }
+    .pulls a:hover { color: #7ddcf7; }
+    .pulls b { font: 700 24px/1 'Barlow Condensed', sans-serif; color: var(--tier); }
+    .pulls span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (max-width: 760px) {
+      .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+      .deck-actions { grid-template-columns: 1fr; }
+      .arena { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+      .bout { grid-column: 1 / -1; grid-row: 2; }
+      .gacha { grid-template-columns: 1fr; }
+      .tab { padding-inline: 12px; }
+      header.sticky { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition border border-slate-700">
+          <span>←</span>
+          <span>回首頁</span>
+        </a>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-fuchsia-400 bg-clip-text text-transparent">
+            實況主追蹤與肝指數雷達
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">輕量掛網追動態 × 近 15 部影片作息數據分析</p>
+        </div>
+      </div>
+
+      <!-- 掛網監控控制列 -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button id="testSoundBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm text-amber-300 border border-amber-500/30 transition" title="Demo 測試新片通知與提示音">
+          🔔 測試提醒
+        </button>
+        <button id="notifyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm text-slate-200 border border-slate-600 transition">
+          開啟桌面通知
+        </button>
+        <button id="refreshAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm text-cyan-300 border border-cyan-500/30 transition">
+          ↻ 立即刷新
+        </button>
+        <button id="toggleMonitorBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs sm:text-sm font-semibold transition">
+          <span id="monitorDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="monitorLabel">掛網監控：ON (05:00)</span>
+        </button>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="tabbar" role="tablist" aria-label="功能">
+        <button type="button" class="tab" role="tab" id="tab-track" aria-controls="view-track" aria-selected="true">追蹤雷達</button>
+        <button type="button" class="tab" role="tab" id="tab-cards" aria-controls="view-cards" aria-selected="false">實況主卡牌</button>
+        <button type="button" class="tab" role="tab" id="tab-pk" aria-controls="view-pk" aria-selected="false">PK 對戰</button>
+        <button type="button" class="tab" role="tab" id="tab-gacha" aria-controls="view-gacha" aria-selected="false">影片轉蛋</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 新片通知橫幅 -->
+    <div id="alertBanner" class="hidden rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-3.5 flex items-center justify-between gap-4 shadow-lg">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🚨</span>
+        <div>
+          <p class="text-sm font-bold text-amber-300" id="alertTitle">發現新影片動態！</p>
+          <p class="text-xs text-slate-200 mt-0.5" id="alertMessage">你追蹤的實況主剛剛發布了新影片。</p>
+        </div>
+      </div>
+      <button onclick="hideAlert()" class="px-2.5 py-1 rounded bg-slate-900/70 hover:bg-slate-800 text-xs text-slate-300 border border-slate-700">
+        關閉
+      </button>
+    </div>
+
+    <div id="view-track" role="tabpanel" aria-labelledby="tab-track" class="space-y-6">
+    <!-- 新增頻道控制面板 -->
+    <section class="glass-card rounded-2xl p-5 shadow-xl space-y-3">
+      <form id="addChannelForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-5">
+          <label for="channelIdInput" class="block text-xs font-medium text-slate-300 mb-1">
+            <span id="channelIdLabel">YouTube 頻道 ID（UC 開頭 24 碼）</span> <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="channelIdInput"
+            type="text"
+            placeholder="例如：UCYNcEgQUgIdiToMKBpbxuBQ"
+            required
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+        </div>
+        <div class="sm:col-span-4">
+          <label for="channelAliasInput" class="block text-xs font-medium text-slate-300 mb-1">
+            自訂備註名稱（選填，留空自動抓頻道名稱）
+          </label>
+          <input
+            id="channelAliasInput"
+            type="text"
+            placeholder="例如：狗仔隊長（可不填）"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+        </div>
+        <div class="sm:col-span-3 flex items-end">
+          <button
+            type="submit"
+            class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+          >
+            + 加入追蹤雷達
+          </button>
+        </div>
+      </form>
+
+      <!-- 當使用者輸入 @代號 時顯示的貼心引導框（預設隱藏） -->
+      <div id="handleHelperBox" class="hidden rounded-xl bg-cyan-950/50 border border-cyan-500/40 p-3.5 text-xs text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-bold text-cyan-300">💡 偵測到你輸入了 @帳號代號，因為 YouTube 公開 RSS 僅認 UC 開頭代碼：</p>
+          <p class="text-slate-300">請點右側按鈕開啟頻道頁 ➔ 點簡介下方 <strong class="text-white">「...更多」</strong> ➔ <strong class="text-white">「分享頻道」</strong> ➔ <strong class="text-amber-300">「複製頻道 ID」</strong> 再貼回上方即可！</p>
+        </div>
+        <a id="handleJumpLink" href="#" target="_blank" rel="noopener" class="shrink-0 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-center transition">
+          前往頻道複製 ID ↗
+        </a>
+      </div>
+
+      <!-- 底部教學與預設範例快捷鍵 -->
+      <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <details class="group">
+          <summary class="cursor-pointer text-cyan-400 hover:text-cyan-300 font-medium list-none inline-flex items-center gap-1">
+            <span>❓ 如何快速取得任何實況主的 UC 頻道 ID？</span>
+          </summary>
+          <div class="mt-2 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 space-y-1 leading-relaxed">
+            <p>1. 打開實況主的 YouTube 頻道首頁，點擊簡介下方的 <strong class="text-white">「...更多」</strong>。</p>
+            <p>2. 滑到彈出視窗最下方，點擊 <strong class="text-white">「分享頻道」</strong> ➔ 點選 <strong class="text-cyan-300">「複製頻道 ID」</strong>。</p>
+            <p>3. 回到這裡貼上（固定為 <code class="text-amber-300">UC</code> 開頭共 24 碼），名單會永久儲存在你的瀏覽器裡！</p>
+          </div>
+        </details>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="quickAddSample('UCvhViFXvb5Y83YGEpRX1cvg', 'Millsage')" class="text-cyan-400 hover:text-cyan-300 underline">
+            + 範例頻道 (Millsage)
+          </button>
+          <span id="sourceStatus" class="text-slate-400"></span>
+          <span id="channelCountBadge" class="text-slate-400">目前追蹤：0 個頻道</span>
+          <button id="resetDemoBtn" type="button" class="text-slate-500 hover:text-slate-300 underline">
+            恢復預設範例
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頻道追蹤與數據分析卡片網格 -->
+    <section id="channelsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- 由 JavaScript 動態渲染卡片 -->
+    </section>
+
+    </div>
+
+    <!-- 卡牌 -->
+    <section id="view-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+      <div class="view-head">
+        <div>
+          <h2>你的實況主卡組</h2>
+          <p>每張卡都用頻道最近的影片算出來。圓盤是 24 小時的時鐘，每一根刺是一部影片：位置是發片時間，長度是觀看數。</p>
+        </div>
+      </div>
+      <details class="formula">
+        <summary>數值怎麼算</summary>
+        <dl>
+          <dt>肝力</dt><dd>平均幾天發一部。每天一部是 85 分，間隔越長越低；太久沒發片也會扣。</dd>
+          <dt>穩定度</dt><dd>每次發片的間隔有多一致。像時鐘一樣準是 100 分。</dd>
+          <dt>夜貓度</dt><dd>晚上 10 點到早上 6 點發片的比例。</dd>
+          <dt>爆發力</dt><dd>最高觀看數是平均的幾倍。6 倍以上是滿分，拿不到觀看數時顯示「?」。</dd>
+          <dt>總分</dt><dd>肝力 40%、穩定度 25%、爆發力 25%、夜貓度 10%。80 分以上 SSR、65 分以上 SR、50 分以上 R，其餘 N。</dd>
+          <dt>屬性</dt><dd>看最常發片的時段：深夜、晨間、下午、夜晚，決定卡片顏色。</dd>
+        </dl>
+      </details>
+      <div id="deck" class="deck"></div>
+    </section>
+
+    <!-- PK -->
+    <section id="view-pk" role="tabpanel" aria-labelledby="tab-pk" hidden>
+      <div class="view-head">
+        <div>
+          <h2>實況主 PK</h2>
+          <p>選兩張卡，四項數值逐回合比大小，贏比較多回合的獲勝。平手就比總分。</p>
+        </div>
+      </div>
+      <div id="pkEmpty" class="empty" hidden>
+        <strong>至少要有兩張卡才能開打</strong>再追蹤一個頻道就可以了。<br>
+        <button type="button" class="btn btn-main" onclick="quickAddSample('UCvhViFXvb5Y83YGEpRX1cvg', 'Millsage')">加入範例頻道 Millsage</button>
+      </div>
+      <div id="arena" class="arena">
+        <div class="side side-red" id="sideA">
+          <label for="pkA">紅方</label><select id="pkA"></select>
+          <canvas id="pkCardA" class="card-canvas" width="750" height="1050" role="img"></canvas>
+        </div>
+        <div class="bout">
+          <canvas id="pkRadar" width="760" height="760" role="img" aria-label="雙方能力值雷達圖"></canvas>
+          <div id="pkRounds"></div>
+          <div id="pkVerdict" aria-live="polite"></div>
+          <button id="pkStart" type="button" class="btn btn-main">開始對戰</button>
+        </div>
+        <div class="side side-blue" id="sideB">
+          <label for="pkB">藍方</label><select id="pkB"></select>
+          <canvas id="pkCardB" class="card-canvas" width="750" height="1050" role="img"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 轉蛋 -->
+    <section id="view-gacha" role="tabpanel" aria-labelledby="tab-gacha" hidden>
+      <div class="view-head">
+        <div>
+          <h2>影片轉蛋</h2>
+          <p>不知道看什麼就抽一部。觀看數比該頻道平均高越多，稀有度越高。</p>
+        </div>
+      </div>
+      <div class="gacha">
+        <div class="stage">
+          <div id="flip" class="flip">
+            <div class="flip-inner">
+              <div class="face face-back" aria-hidden="true"><span>?</span></div>
+              <div id="pullFace" class="face face-front t-N"></div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button id="pullBtn" type="button" class="btn btn-main">抽一部影片</button>
+            <a id="pullLink" class="btn" target="_blank" rel="noopener" hidden>去看這部</a>
+          </div>
+          <p id="pullStatus" class="sr-only" aria-live="polite"></p>
+        </div>
+        <div>
+          <h3 class="sub">目前卡池</h3>
+          <div id="odds" class="odds"></div>
+          <h3 class="sub">最近抽到</h3>
+          <div id="pulls" class="pulls"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-500 border-t border-slate-900 mt-8">
+    <p>宅娛樂中控台 (ChillPlay Hub) — 純前端輕量實況追蹤與作息數據分析工具</p>
+    <p class="mt-1">資料自動儲存於本機瀏覽器 LocalStorage · 支援電腦副螢幕掛網與手機版瀏覽</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ★ 把 YouTube API 金鑰貼在下面兩個引號中間（留空就走免費備援線路，沒有觀看數）
+    // =========================================================================
+    const YOUTUBE_API_KEY = 'AIzaSyDHcwaSjKC9CfO_9O7CchG9Brra8wn2rmE';
+
+    // =========================================================================
+    // 1. 狀態與 LocalStorage 管理
+    // =========================================================================
+    const STORAGE_KEY = 'chillplay_yt_tracker_v1';
+    const FEED_CACHE_KEY = 'chillplay_yt_feeds_v1';
+    const PULLS_KEY = 'chillplay_yt_pulls_v1';
+    const CHECK_INTERVAL = 5 * 60 * 1000;
+
+    const DEFAULT_CHANNELS = [
+      { id: 'UCYNcEgQUgIdiToMKBpbxuBQ', alias: '狗仔隊長' },
+      { id: 'UCvhViFXvb5Y83YGEpRX1cvg', alias: 'Millsage' }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let trackedChannels = [];
+    let feeds = {};      // 頻道 ID → { channelTitle, videos, fetchedAt, stale }
+    let feedErrors = {}; // 頻道 ID → 錯誤訊息
+    let isMonitoring = true;
+    let nextCheckAt = Date.now() + CHECK_INTERVAL;
+
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function writeStore(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn('無法寫入瀏覽器儲存空間：', e); }
+    }
+
+    const makeDefaults = () => DEFAULT_CHANNELS.map(c => ({ ...c, lastSeenVideoId: null, addedAt: Date.now() }));
+
+    function loadState() {
+      const saved = readStore(STORAGE_KEY, null);
+      trackedChannels = Array.isArray(saved) ? saved : makeDefaults();
+      feeds = readStore(FEED_CACHE_KEY, {});
+      Object.values(feeds).forEach(f => {
+        f.stale = true;
+        f.videos.forEach(v => { v.pubDate = new Date(v.pubDate); });
+      });
+      saveChannels();
+    }
+
+    function saveChannels() {
+      writeStore(STORAGE_KEY, trackedChannels);
+      $('channelCountBadge').textContent = `目前追蹤：${trackedChannels.length} 個頻道`;
+    }
+
+    function saveFeeds() {
+      const keep = {};
+      trackedChannels.forEach(c => { if (feeds[c.id]) keep[c.id] = feeds[c.id]; });
+      writeStore(FEED_CACHE_KEY, keep);
+    }
+
+    const nameOf = ch => (ch.alias || '').trim() || feeds[ch.id]?.channelTitle || ch.id;
+
+    // =========================================================================
+    // 2. 提示音、橫幅與桌面通知
+    // =========================================================================
+    let audioCtx = null;
+    function getAudio() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+      if (audioCtx?.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    // 瀏覽器要求使用者先點過頁面才能出聲，所以第一次點擊就先解鎖
+    window.addEventListener('pointerdown', getAudio, { once: true });
+
+    function playNotes(freqs, gap = 0.14) {
+      try {
+        const ctx = getAudio();
+        freqs.forEach((freq, idx) => {
+          const t = ctx.currentTime + idx * gap;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        });
+      } catch (err) {
+        console.warn('音效播放受限：', err);
+      }
+    }
+
+    function showAlert(title, message, url) {
+      $('alertTitle').textContent = title;
+      $('alertMessage').textContent = message;
+      $('alertBanner').classList.remove('hidden');
+      playNotes([587.33, 880]);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(title, { body: message, icon: 'favicon2.png' });
+          n.onclick = () => { window.focus(); if (url) window.open(url, '_blank', 'noopener'); n.close(); };
+        } catch (e) { console.warn('此裝置不支援網頁桌面通知：', e); }
+      }
+    }
+
+    function hideAlert() { $('alertBanner').classList.add('hidden'); }
+
+    function updateNotifyBtn() {
+      const btn = $('notifyBtn');
+      if (!('Notification' in window)) { btn.hidden = true; return; }
+      const p = Notification.permission;
+      btn.textContent = p === 'granted' ? '桌面通知：已開啟' : p === 'denied' ? '桌面通知：被封鎖' : '開啟桌面通知';
+      btn.disabled = p === 'granted';
+    }
+
+    // =========================================================================
+    // 3. 抓取 YouTube 公開 RSS（XML 代理 + rss2json 備援 + 本機快取）
+    // =========================================================================
+    async function fetchJSON(url) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally { clearTimeout(timer); }
+    }
+
+    // YouTube 官方 API：每個頻道每次更新用掉 2 點額度
+    const API_KEY = YOUTUBE_API_KEY.trim();
+    let apiError = '';
+
+    async function apiGet(path, params) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const query = new URLSearchParams({ ...params, key: API_KEY });
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${query}`, { signal: ctrl.signal });
+        const data = await res.json();
+        if (!res.ok) {
+          const err = new Error(data.error?.message || `HTTP ${res.status}`);
+          err.reason = data.error?.details?.find(d => d.reason)?.reason || data.error?.errors?.[0]?.reason || '';
+          throw err;
+        }
+        return data;
+      } finally { clearTimeout(timer); }
+    }
+
+    function explainApiError(err) {
+      const text = `${err.reason || ''} ${err.message}`;
+      if (/API_KEY_INVALID|API key not valid/i.test(text)) return '金鑰不正確，請檢查有沒有少貼字';
+      if (/REFERRER|referer/i.test(text)) return '金鑰的網站限制不包含目前網址';
+      if (/SERVICE_DISABLED|accessNotConfigured|has not been used/i.test(text)) return '專案還沒啟用 YouTube Data API v3';
+      if (/API_KEY_SERVICE_BLOCKED|are blocked/i.test(text)) return '金鑰的 API 限制沒有勾 YouTube Data API v3';
+      if (/quota|rateLimit/i.test(text)) return '今天的免費額度用完了';
+      return '暫時連不上';
+    }
+
+    async function fetchFromApi(channelId) {
+      // 每個頻道的「所有上傳影片」清單 ID，就是把 UC 換成 UU
+      const list = await apiGet('playlistItems', { part: 'contentDetails', playlistId: 'UU' + channelId.slice(2), maxResults: 20 });
+      const ids = (list.items || []).map(i => i.contentDetails.videoId);
+      if (!ids.length) throw new Error('此頻道目前沒有公開影片');
+      const data = await apiGet('videos', { part: 'snippet,statistics', id: ids.join(',') });
+      const videos = data.items
+        .filter(v => v.snippet.liveBroadcastContent !== 'upcoming') // 還沒開始的直播預告不算
+        .map(v => ({
+          videoId: v.id,
+          title: v.snippet.title,
+          link: `https://www.youtube.com/watch?v=${v.id}`,
+          pubDate: new Date(v.snippet.publishedAt),
+          views: v.statistics?.viewCount != null ? Number(v.statistics.viewCount) : null,
+          thumbnail: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`
+        }));
+      if (!videos.length) throw new Error('此頻道目前沒有公開影片');
+      return { channelTitle: data.items[0].snippet.channelTitle, videos: newestFirst(videos).slice(0, 15) };
+    }
+
+    function renderSource() {
+      const el = $('sourceStatus');
+      el.textContent = !API_KEY ? '資料來源：備援線路' : apiError ? `資料來源：備援線路（官方 API：${apiError}）` : '資料來源：YouTube 官方 API';
+      el.style.color = API_KEY && apiError ? '#fcd34d' : '';
+    }
+
+    async function fetchChannelFeed(channelId) {
+      if (API_KEY) {
+        try {
+          const feed = await fetchFromApi(channelId);
+          apiError = '';
+          return feed;
+        } catch (e) {
+          // 頻道本身找不到不算 API 故障
+          if (e.reason !== 'playlistNotFound' && !e.message.includes('沒有公開影片')) apiError = explainApiError(e);
+          console.warn('官方 API 失敗，改走備援線路：', e.message);
+        }
+      }
+      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+
+      try {
+        const json = await fetchJSON(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}&t=${Date.now()}`);
+        if (json?.contents?.includes('<entry>')) return parseYouTubeXML(json.contents);
+      } catch (e) {
+        console.warn('AllOrigins 路線切換至備援線路：', e);
+      }
+
+      let data;
+      try {
+        data = await fetchJSON(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+      } catch (e) {
+        throw new Error('兩條資料線路都連不上，請稍後再按「立即刷新」');
+      }
+      if (data.status !== 'ok' || !data.items?.length) {
+        throw new Error('找不到公開影片，請確認頻道 ID 是 UC 開頭的 24 碼');
+      }
+
+      // 備援線路沒有觀看數，沿用上次存下來的
+      const oldViews = new Map((feeds[channelId]?.videos || []).map(v => [v.videoId, v.views]));
+      const videos = data.items.map(item => {
+        const videoId = (item.link || '').match(/v=([a-zA-Z0-9_-]{11})/)?.[1] || String(item.guid).replace('yt:video:', '');
+        return {
+          videoId,
+          title: item.title,
+          link: item.link,
+          pubDate: new Date(item.pubDate.replace(' ', 'T') + 'Z'),
+          views: oldViews.get(videoId) ?? null,
+          thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`
+        };
+      });
+      return { channelTitle: data.feed.title || channelId, videos: newestFirst(videos) };
+    }
+
+    const newestFirst = videos => videos.sort((a, b) => b.pubDate - a.pubDate);
+
+    function parseYouTubeXML(xmlString) {
+      const doc = new DOMParser().parseFromString(xmlString, 'text/xml');
+      const channelTitle = doc.querySelector('feed > title')?.textContent || 'YouTube 頻道';
+      const videos = Array.from(doc.querySelectorAll('entry')).map(entry => {
+        const videoId = (entry.querySelector('id')?.textContent || '').replace('yt:video:', '').trim();
+        const viewsAttr = entry.getElementsByTagNameNS('*', 'statistics')[0]?.getAttribute('views');
+        return {
+          videoId,
+          title: entry.querySelector('title')?.textContent || '無標題影片',
+          link: entry.querySelector('link')?.getAttribute('href') || `https://www.youtube.com/watch?v=${videoId}`,
+          pubDate: new Date(entry.querySelector('published')?.textContent || Date.now()),
+          views: viewsAttr ? Number(viewsAttr) : null,
+          thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`
+        };
+      });
+      if (videos.length === 0) throw new Error('此頻道目前沒有公開影片');
+      return { channelTitle, videos: newestFirst(videos) };
+    }
+
+    function isUnread(ch) {
+      const latest = feeds[ch.id]?.videos[0];
+      if (!latest || !ch.lastSeenVideoId || latest.videoId === ch.lastSeenVideoId) return false;
+      // 最新影片被刪除時，舊影片會遞補成第一部，不能當成新片
+      return !(ch.lastSeenAt && latest.pubDate.getTime() <= ch.lastSeenAt);
+    }
+
+    async function refreshFeeds(ids = trackedChannels.map(c => c.id)) {
+      const fresh = [];
+      await Promise.all(ids.map(async id => {
+        try {
+          feeds[id] = { ...(await fetchChannelFeed(id)), fetchedAt: Date.now(), stale: false };
+          delete feedErrors[id];
+        } catch (err) {
+          feedErrors[id] = err.message;
+          if (feeds[id]) feeds[id].stale = true;
+          return;
+        }
+        const ch = trackedChannels.find(c => c.id === id);
+        if (!ch) return;
+        const latest = feeds[id].videos[0];
+        if (!ch.lastSeenVideoId || (latest.videoId === ch.lastSeenVideoId)) {
+          ch.lastSeenVideoId = latest.videoId;
+          ch.lastSeenAt = latest.pubDate.getTime();
+        } else if (isUnread(ch) && ch.lastNotifiedVideoId !== latest.videoId) {
+          ch.lastNotifiedVideoId = latest.videoId; // 同一部只提醒一次
+          fresh.push({ name: nameOf(ch), video: latest });
+        }
+      }));
+      saveChannels();
+      saveFeeds();
+      renderEverything();
+
+      if (fresh.length > 0) {
+        const more = fresh.length > 1 ? `，另外還有 ${fresh.length - 1} 個頻道有新片` : '';
+        showAlert(`${fresh[0].name} 有新影片`, `「${fresh[0].video.title}」${more}`, fresh[0].video.link);
+      }
+    }
+
+    // =========================================================================
+    // 4. 肝指數與出沒時段分析
+    // =========================================================================
+    const DAY = 86400000;
+    const SLOT_OF = hour => Math.floor(hour / 6);
+
+    function analyzeStreamerHabits(videos) {
+      const latestDate = videos[0].pubDate;
+      const daysSinceLast = Math.max(0, Math.floor((Date.now() - latestDate) / DAY));
+
+      let avgIntervalDays = 1;
+      if (videos.length >= 2) {
+        const spanDays = Math.max(0.5, (latestDate - videos[videos.length - 1].pubDate) / DAY);
+        avgIntervalDays = spanDays / (videos.length - 1);
+      }
+      const avg = avgIntervalDays.toFixed(1);
+
+      let badge;
+      if (daysSinceLast >= 14) {
+        badge = { text: `🚨 失蹤人口警報 (已 ${daysSinceLast} 天未更)`, color: 'bg-rose-500/20 text-rose-300 border-rose-500/40', desc: `平常約 ${avg} 天更新，近期休眠中` };
+      } else if (avgIntervalDays <= 1.5) {
+        badge = { text: '🔥 日更肝帝', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40', desc: `平均每 ${avg} 天就發片，產量極高` };
+      } else if (avgIntervalDays <= 4.5) {
+        badge = { text: '⚡ 穩定高產', color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', desc: `平均每 ${avg} 天更新一次` };
+      } else if (avgIntervalDays <= 10) {
+        badge = { text: '🍵 佛系更新', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', desc: `平均約 ${avg} 天出沒一次` };
+      } else {
+        badge = { text: '🐢 緣分更新', color: 'bg-purple-500/20 text-purple-300 border-purple-500/40', desc: `平均約 ${Math.round(avgIntervalDays)} 天才更新一次` };
+      }
+
+      const slots = [
+        { label: '深夜修仙 (00-06)', count: 0, barColor: 'bg-indigo-400' },
+        { label: '早起晨間 (06-12)', count: 0, barColor: 'bg-emerald-400' },
+        { label: '下午時段 (12-18)', count: 0, barColor: 'bg-amber-400' },
+        { label: '黃金夜貓 (18-24)', count: 0, barColor: 'bg-cyan-400' }
+      ];
+      videos.forEach(v => slots[SLOT_OF(v.pubDate.getHours())].count++);
+
+      let peakIndex = 0;
+      slots.forEach((s, i) => {
+        s.pct = Math.round((s.count / videos.length) * 100);
+        if (s.count > slots[peakIndex].count) peakIndex = i;
+      });
+
+      const keywordCounts = {};
+      videos.forEach(v => {
+        (v.title.match(/【([^】]{1,8})】/g) || []).forEach(m => {
+          const clean = m.replace(/[【】]/g, '').trim();
+          keywordCounts[clean] = (keywordCounts[clean] || 0) + 2;
+        });
+        (v.title.match(/[A-Za-z][A-Za-z0-9]{2,11}/g) || []).forEach(w => {
+          const upper = w.toUpperCase();
+          if (!['THE', 'AND', 'FOR', 'YOU', 'WITH', 'SHORTS', 'OFFICIAL', 'EP'].includes(upper)) {
+            keywordCounts[upper] = (keywordCounts[upper] || 0) + 1;
+          }
+        });
+      });
+      const topTags = Object.entries(keywordCounts)
+        .filter(([, cnt]) => cnt >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([word]) => word);
+
+      return { badge, slots, peakIndex, peakSlot: slots[peakIndex], topTags, sampleSize: videos.length, avgIntervalDays, daysSinceLast };
+    }
+
+    // =========================================================================
+    // 5. 卡牌數值
+    // =========================================================================
+    const STATS = [
+      { key: 'grind', label: '肝力', weight: 40, title: '不眠產線' },
+      { key: 'steady', label: '穩定度', weight: 25, title: '人體鬧鐘' },
+      { key: 'night', label: '夜貓度', weight: 10, title: '月光居民' },
+      { key: 'burst', label: '爆發力', weight: 25, title: '一片成名' }
+    ];
+    const ATTRS = [
+      { name: '深夜屬性', color: '#8f82ff' },
+      { name: '晨間屬性', color: '#45d39a' },
+      { name: '下午屬性', color: '#ffb020' },
+      { name: '夜晚屬性', color: '#22c7f2' }
+    ];
+    const INK = '#0b1020';
+    const clampScore = n => Math.round(Math.max(0, Math.min(100, n)));
+    const mean = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+
+    function averageViews(videos) {
+      const known = videos.map(v => v.views).filter(v => v != null);
+      return known.length ? mean(known) : null;
+    }
+
+    function buildCard(ch) {
+      const feed = feeds[ch.id];
+      if (!feed) return null;
+      const { videos } = feed;
+      const habits = analyzeStreamerHabits(videos);
+
+      const interval = Math.max(0.05, habits.avgIntervalDays, habits.daysSinceLast / 2);
+      const grind = videos.length < 2 ? null : clampScore(85 - 53 * Math.log10(interval));
+
+      let steady = null;
+      if (videos.length >= 4) {
+        const gaps = videos.slice(1).map((v, i) => (videos[i].pubDate - v.pubDate) / DAY);
+        const m = mean(gaps);
+        const sd = Math.sqrt(mean(gaps.map(g => (g - m) ** 2)));
+        steady = clampScore(100 / (1 + sd / Math.max(m, 0.01)));
+      }
+
+      const nightCount = videos.filter(v => { const h = v.pubDate.getHours(); return h >= 22 || h < 6; }).length;
+      const night = clampScore((nightCount / videos.length) * 100);
+
+      const avgViews = averageViews(videos);
+      const maxViews = Math.max(...videos.map(v => v.views ?? 0));
+      const burst = avgViews ? clampScore(20 + 80 * Math.log(maxViews / avgViews) / Math.log(6)) : null;
+
+      const stats = { grind, steady, night, burst };
+      const known = STATS.filter(s => stats[s.key] != null);
+      const total = Math.round(known.reduce((sum, s) => sum + stats[s.key] * s.weight, 0) / known.reduce((sum, s) => sum + s.weight, 0));
+      const best = known.reduce((a, b) => (stats[b.key] > stats[a.key] ? b : a));
+
+      return {
+        id: ch.id, name: nameOf(ch), stats, total, videos, maxViews,
+        tier: total >= 80 ? 'SSR' : total >= 65 ? 'SR' : total >= 50 ? 'R' : 'N',
+        title: habits.daysSinceLast >= 14 ? '失蹤人口' : best.title,
+        attr: ATTRS[habits.peakIndex]
+      };
+    }
+
+    const allCards = () => trackedChannels.map(buildCard).filter(Boolean);
+    const showStat = v => (v == null ? '?' : String(v));
+
+    // =========================================================================
+    // 6. 卡面繪製（畫面與存圖共用同一張 Canvas）
+    // =========================================================================
+    const NUM_FONT = '"Barlow Condensed", "Noto Sans TC", sans-serif';
+    const TXT_FONT = '"Noto Sans TC", sans-serif';
+
+    function loadCardFonts(cards) {
+      const text = cards.map(c => c.name).join('') + '肝力穩定度夜貓度爆發力深夜晨間下午夜晚屬性總分近部影片實況主卡牌不眠產線人體鬧鐘月光居民一片成名失蹤人口0123456789';
+      const jobs = [`900 40px "Noto Sans TC"`, `700 40px "Noto Sans TC"`, `700 40px "Barlow Condensed"`].map(f => document.fonts.load(f, text));
+      return Promise.race([Promise.allSettled(jobs), wait(3000)]);
+    }
+
+    function fitText(ctx, text, maxWidth, size, min, weight) {
+      for (; size > min; size -= 2) {
+        ctx.font = `${weight} ${size}px ${TXT_FONT}`;
+        if (ctx.measureText(text).width <= maxWidth) return text;
+      }
+      ctx.font = `${weight} ${min}px ${TXT_FONT}`;
+      const chars = [...text];
+      while (chars.length > 1 && ctx.measureText(chars.join('') + '…').width > maxWidth) chars.pop();
+      return chars.length === [...text].length ? text : chars.join('') + '…';
+    }
+
+    function drawCard(canvas, card) {
+      const ctx = canvas.getContext('2d');
+      const W = 750, H = 1050, cx = W / 2, cy = 480, R = 262;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(0, 0, W, H, 45);
+      ctx.clip();
+
+      ctx.fillStyle = card.attr.color;
+      ctx.fillRect(0, 0, W, H);
+
+      // 稀有度越高，底紋越華麗
+      if (card.tier === 'SSR') {
+        ctx.fillStyle = 'rgba(255,255,255,.34)';
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, 900, a, a + Math.PI / 24);
+          ctx.fill();
+        }
+      } else if (card.tier === 'SR') {
+        ctx.fillStyle = 'rgba(255,255,255,.4)';
+        for (let y = 0; y < H; y += 26) {
+          for (let x = (y / 26) % 2 ? 13 : 0; x < W; x += 26) {
+            const r = 7.5 * Math.max(0, 1 - Math.abs(y - cy) / 620);
+            ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+          }
+        }
+      } else if (card.tier === 'N') {
+        ctx.fillStyle = 'rgba(120,130,150,.45)';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 標題列
+      ctx.fillStyle = INK;
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'right';
+      ctx.font = `700 128px ${NUM_FONT}`;
+      ctx.fillText(card.tier, W - 44, 138);
+      const tierW = ctx.measureText(card.tier).width;
+      ctx.textAlign = 'left';
+      ctx.fillText(fitText(ctx, card.name, W - 44 * 2 - tierW - 28, 62, 34, 900), 44, 102);
+      ctx.font = `700 32px ${TXT_FONT}`;
+      ctx.fillText(card.title, 44, 154);
+
+      // 24 小時圓盤
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      const angle = hour => (hour / 24) * Math.PI * 2 - Math.PI / 2;
+      ctx.fillStyle = 'rgba(255,255,255,.09)';
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, angle(6), angle(18)); ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,.5)';
+      ctx.lineWidth = 3;
+      for (let h = 0; h < 24; h++) {
+        if (h % 6 === 0) continue;
+        const a = angle(h);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R - 14), cy + Math.sin(a) * (R - 14));
+        ctx.lineTo(cx + Math.cos(a) * (R - 24), cy + Math.sin(a) * (R - 24));
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 34px ${NUM_FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      [0, 6, 12, 18].forEach(h => ctx.fillText(h, cx + Math.cos(angle(h)) * (R - 26), cy + Math.sin(angle(h)) * (R - 26)));
+
+      // 每部影片一根刺；時間太接近的互相推開，才不會黏成一團
+      const spikes = card.videos.map(v => ({ a: angle(v.pubDate.getHours() + v.pubDate.getMinutes() / 60), v })).sort((p, q) => p.a - q.a);
+      const GAP = 0.13;
+      for (let pass = 0; pass < 200; pass++) {
+        spikes.forEach((p, i) => {
+          const q = spikes[(i + 1) % spikes.length];
+          if (p === q) return;
+          const push = GAP - (q.a - p.a + (i === spikes.length - 1 ? Math.PI * 2 : 0));
+          if (push > 0) { p.a -= push / 2; q.a += push / 2; }
+        });
+      }
+      ctx.strokeStyle = card.attr.color;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 9;
+      spikes.forEach(({ a, v }) => {
+        const power = card.maxViews ? Math.sqrt((v.views ?? 0) / card.maxViews) : 0.6;
+        const r0 = 98, r1 = r0 + 16 + 92 * power;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = card.attr.color;
+      ctx.beginPath(); ctx.arc(cx, cy, 78, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = INK;
+      ctx.font = `700 104px ${NUM_FONT}`;
+      ctx.fillText(card.total, cx, cy - 8);
+      ctx.font = `700 24px ${TXT_FONT}`;
+      ctx.fillText('總分', cx, cy + 48);
+
+      // 四項數值
+      ctx.fillStyle = INK;
+      ctx.fillRect(0, 790, W, H - 790);
+      ctx.textBaseline = 'alphabetic';
+      STATS.forEach((s, i) => {
+        const x = 104 + i * ((W - 208) / 3);
+        ctx.fillStyle = '#fff';
+        ctx.font = `700 100px ${NUM_FONT}`;
+        ctx.fillText(showStat(card.stats[s.key]), x, 900);
+        ctx.fillStyle = card.attr.color;
+        ctx.font = `700 30px ${TXT_FONT}`;
+        ctx.fillText(s.label, x, 946);
+      });
+      ctx.fillStyle = '#b6c2d4';
+      ctx.font = `700 24px ${TXT_FONT}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`${card.attr.name}，近 ${card.videos.length} 部影片`, 44, 1012);
+      ctx.textAlign = 'right';
+      ctx.fillText('實況主卡牌', W - 44, 1012);
+      ctx.restore();
+
+      canvas.setAttribute('aria-label', `${card.name}，${card.tier}，總分 ${card.total}，${STATS.map(s => s.label + ' ' + showStat(card.stats[s.key])).join('，')}`);
+    }
+
+    function saveCardImage(id) {
+      const canvas = document.querySelector(`#deck [data-id="${id}"] canvas`);
+      const card = buildCard(trackedChannels.find(c => c.id === id));
+      canvas.toBlob(async blob => {
+        const file = new File([blob], `實況主卡牌_${card.name.replace(/[\\/:*?"<>|#&'\s]+/g, '_')}.png`, { type: 'image/png' });
+        // 手機直接叫出分享選單，電腦則下載
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; }
+          catch (e) { if (e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }, 'image/png');
+    }
+
+    function renderDeck() {
+      const cards = allCards();
+      const deck = $('deck');
+      if (cards.length === 0) {
+        deck.innerHTML = '';
+        deck.insertAdjacentHTML('beforeend', `<div class="empty" style="grid-column:1/-1"><strong>還沒有卡片</strong>追蹤一個頻道，讀到影片後就會變成卡。<br><button type="button" class="btn btn-main" onclick="showView('track')">去新增頻道</button></div>`);
+        return;
+      }
+      deck.innerHTML = cards.map(c => `
+        <div class="deck-item" data-id="${c.id}">
+          <div class="card-tilt"><canvas class="card-canvas" width="750" height="1050" role="img"></canvas></div>
+          <div class="deck-actions">
+            <button type="button" class="btn" onclick="saveCardImage('${c.id}')">存成圖片</button>
+            <button type="button" class="btn" onclick="challenge('${c.id}')">拿去 PK</button>
+          </div>
+        </div>`).join('');
+      deck.querySelectorAll('canvas').forEach((cv, i) => drawCard(cv, cards[i]));
+    }
+
+    // 滑鼠移到卡片上會跟著傾斜
+    $('deck').addEventListener('pointermove', e => {
+      const cv = e.target.closest('.card-canvas');
+      if (!cv || e.pointerType !== 'mouse' || reducedMotion()) return;
+      const r = cv.parentElement.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      cv.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+    });
+    $('deck').addEventListener('pointerout', e => {
+      if (e.target.classList.contains('card-canvas')) e.target.style.transform = '';
+    });
+
+    // =========================================================================
+    // 7. PK 對戰
+    // =========================================================================
+    let pkRun = 0; // 換人或重打時讓舊的動畫自己停下來
+    let pkActive = false;
+
+    function renderPK() {
+      if (pkActive) return;
+      const cards = allCards();
+      $('pkEmpty').hidden = cards.length >= 2;
+      $('arena').hidden = cards.length < 2;
+      if (cards.length < 2) return;
+
+      const options = cards.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+      const [prevA, prevB] = [$('pkA').value, $('pkB').value];
+      const has = id => cards.some(c => c.id === id);
+      $('pkA').innerHTML = $('pkB').innerHTML = options;
+      $('pkA').value = has(prevA) ? prevA : cards[0].id;
+      $('pkB').value = has(prevB) && prevB !== $('pkA').value ? prevB : cards.find(c => c.id !== $('pkA').value).id;
+      resetPK();
+    }
+
+    const pkCards = () => ['pkA', 'pkB'].map(s => buildCard(trackedChannels.find(c => c.id === $(s).value)));
+
+    function resetPK() {
+      pkRun++;
+      pkActive = false;
+      const [a, b] = pkCards();
+      drawCard($('pkCardA'), a);
+      drawCard($('pkCardB'), b);
+      $('sideA').classList.remove('lost');
+      $('sideB').classList.remove('lost');
+      drawRadar(a, b, STATS.map(() => 0));
+      $('pkRounds').innerHTML = STATS.map(s => `
+        <div class="round"><b>-</b><div class="meter l"><i></i></div><span>${s.label}</span><div class="meter r"><i></i></div><b>-</b></div>`).join('');
+      $('pkVerdict').textContent = '';
+      $('pkStart').textContent = '開始對戰';
+      $('pkStart').disabled = false;
+    }
+
+    function drawRadar(a, b, grow) {
+      const ctx = $('pkRadar').getContext('2d');
+      const C = 380, R = 270;
+      const pt = (i, r) => { const t = (i / 4) * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(t) * r, C + Math.sin(t) * r]; };
+      const poly = radii => { ctx.beginPath(); radii.forEach((r, i) => ctx[i ? 'lineTo' : 'moveTo'](...pt(i, r))); ctx.closePath(); };
+      ctx.clearRect(0, 0, 760, 760);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#33415a';
+      [0.25, 0.5, 0.75, 1].forEach(k => { poly([R * k, R * k, R * k, R * k]); ctx.stroke(); });
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = `700 30px ${TXT_FONT}`;
+      ctx.textBaseline = 'middle';
+      STATS.forEach((s, i) => {
+        const [x, y] = pt(i, R + (i % 2 ? 20 : 38));
+        ctx.textAlign = ['center', 'left', 'center', 'right'][i];
+        // 左右兩側空間窄，標籤改成放在頂點上方
+        if (i % 2) { ctx.textAlign = 'center'; ctx.fillText(s.label, pt(i, R + 42)[0], y - 34); }
+        else ctx.fillText(s.label, x, y);
+      });
+      [[a, '#ff5a68', 'rgba(255,90,104,.32)'], [b, '#4da3ff', 'rgba(77,163,255,.32)']].forEach(([card, line, fill]) => {
+        poly(STATS.map((s, i) => R * ((card.stats[s.key] ?? 0) / 100) * grow[i]));
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = line;
+        if (grow.some(Boolean)) ctx.stroke();
+      });
+    }
+
+    async function startPK() {
+      resetPK();
+      const run = pkRun;
+      const [a, b] = pkCards();
+      const quick = reducedMotion();
+      pkActive = true;
+      $('pkStart').disabled = true;
+      let winA = 0, winB = 0;
+      const grow = STATS.map(() => 0);
+      const rows = $('pkRounds').children;
+
+      for (let i = 0; i < STATS.length; i++) {
+        const key = STATS[i].key, va = a.stats[key], vb = b.stats[key];
+        const [numA, numB] = rows[i].querySelectorAll('b');
+        const [barA, barB] = rows[i].querySelectorAll('i');
+        numA.textContent = showStat(va);
+        numB.textContent = showStat(vb);
+        barA.style.width = `${va ?? 0}%`;
+        barB.style.width = `${vb ?? 0}%`;
+        const t0 = performance.now();
+        do {
+          if (!quick) await new Promise(requestAnimationFrame);
+          if (run !== pkRun) return;
+          const p = quick ? 1 : Math.min(1, (performance.now() - t0) / 450);
+          grow[i] = 1 - (1 - p) ** 3;
+          drawRadar(a, b, grow);
+        } while (grow[i] < 1);
+        // 有一方缺資料就不計勝負
+        if (va != null && vb != null && va !== vb) {
+          if (va > vb) { winA++; numA.classList.add('win'); } else { winB++; numB.classList.add('win'); }
+          playNotes([va > vb ? 392 : 330]);
+        }
+        if (!quick) await wait(350);
+        if (run !== pkRun) return;
+      }
+
+      const byTotal = winA === winB;
+      const diff = byTotal ? a.total - b.total : winA - winB;
+      const verdict = $('pkVerdict');
+      if (diff === 0) {
+        verdict.innerHTML = '完全平手<small>回合數和總分都一樣</small>';
+      } else {
+        const winner = diff > 0 ? a : b;
+        $(diff > 0 ? 'sideB' : 'sideA').classList.add('lost');
+        const detail = byTotal
+          ? `${winA} 比 ${winB} 平手，總分 ${Math.max(a.total, b.total)} 比 ${Math.min(a.total, b.total)} 勝出`
+          : `${Math.max(winA, winB)} 比 ${Math.min(winA, winB)} 拿下對戰`;
+        verdict.innerHTML = `${escapeHTML(winner.name)} 獲勝<small>${detail}</small>`;
+        playNotes([523, 659, 784], 0.1);
+      }
+      $('pkStart').textContent = '再打一次';
+      $('pkStart').disabled = false;
+      pkActive = false;
+    }
+
+    function challenge(id) {
+      showView('pk');
+      if ($('arena').hidden) return;
+      const other = $('pkB').value === id ? $('pkA').value : $('pkB').value;
+      $('pkA').value = id;
+      $('pkB').value = other;
+      resetPK();
+    }
+
+    function onPickSide(changed, otherSel) {
+      if ($(changed).value === $(otherSel).value) {
+        $(otherSel).value = [...$(otherSel).options].find(o => o.value !== $(changed).value).value;
+      }
+      resetPK();
+    }
+
+    // =========================================================================
+    // 8. 影片轉蛋
+    // =========================================================================
+    let pulling = false;
+    const tierName = t => (t === 'X' ? '?' : t);
+
+    function gachaPool() {
+      return trackedChannels.flatMap(ch => {
+        const videos = feeds[ch.id]?.videos || [];
+        const avg = averageViews(videos);
+        return videos.map(v => {
+          const ratio = avg && v.views != null ? v.views / avg : null;
+          const tier = ratio == null ? 'X' : ratio >= 2 ? 'SSR' : ratio >= 1.3 ? 'SR' : ratio >= 0.7 ? 'R' : 'N';
+          return { videoId: v.videoId, title: v.title, link: v.link, thumbnail: v.thumbnail, channel: nameOf(ch), ratio, tier };
+        });
+      });
+    }
+
+    function renderGacha() {
+      const pool = gachaPool();
+      if (!pulling) $('pullBtn').disabled = pool.length === 0;
+      const rules = { SSR: '平均 2 倍以上', SR: '平均 1.3 倍以上', R: '接近平均', N: '低於平均' };
+      const unknown = pool.filter(p => p.tier === 'X').length;
+      $('odds').innerHTML = Object.entries(rules).map(([t, rule]) =>
+        `<div class="t-${t}"><b>${t}</b>${pool.filter(p => p.tier === t).length} 部<br>${rule}</div>`).join('')
+        + (unknown ? `<p style="grid-column:1/-1;font-size:13px;color:#a9b6c9">有 ${unknown} 部暫時拿不到觀看數，抽到會顯示「?」。</p>` : '');
+
+      const pulls = readStore(PULLS_KEY, []);
+      $('pulls').innerHTML = pulls.length
+        ? pulls.map(p => `<a class="t-${p.tier}" href="${escapeHTML(p.link)}" target="_blank" rel="noopener"><b>${tierName(p.tier)}</b><span>${escapeHTML(p.title)}</span></a>`).join('')
+        : `<p style="padding:12px 0;font-size:14px;color:#a9b6c9">${pool.length ? '還沒抽過，按下按鈕試試手氣。' : '先追蹤一個頻道，卡池才會有影片。'}</p>`;
+    }
+
+    async function pullVideo() {
+      if (pulling) return;
+      const pool = gachaPool();
+      if (!pool.length) return;
+      pulling = true;
+      $('pullBtn').disabled = true;
+      $('pullLink').hidden = true;
+
+      const pulls = readStore(PULLS_KEY, []);
+      const recent = new Set(pulls.map(p => p.videoId));
+      const unseen = pool.filter(p => !recent.has(p.videoId)); // 最近抽過的先不重複
+      const from = unseen.length ? unseen : pool;
+      const pick = from[Math.floor(Math.random() * from.length)];
+
+      const flip = $('flip');
+      const quick = reducedMotion();
+      const wasOpen = flip.classList.contains('open');
+      flip.classList.remove('open', 'burst');
+      if (wasOpen && !quick) await wait(500);
+      const face = $('pullFace');
+      face.className = `face face-front t-${pick.tier}`;
+      face.innerHTML = `
+        <div class="tier">${tierName(pick.tier)}<small>${pick.ratio == null ? '觀看數未知' : `觀看數是平均的<br>${pick.ratio.toFixed(1)} 倍`}</small></div>
+        <img src="${escapeHTML(pick.thumbnail)}" alt="">
+        <h3>${escapeHTML(pick.title)}</h3>
+        <p>${escapeHTML(pick.channel)}</p>`;
+      if (!quick) {
+        flip.classList.add('charging');
+        playNotes([262, 294, 330, 349], 0.15);
+        await wait(pick.tier === 'SSR' ? 1200 : 650);
+        flip.classList.remove('charging');
+      }
+      flip.classList.add('open');
+      if (pick.tier === 'SSR') flip.classList.add('burst');
+      playNotes(pick.tier === 'SSR' ? [523, 659, 784, 1047] : [523, 659], 0.1);
+
+      $('pullLink').href = pick.link;
+      $('pullLink').hidden = false;
+      $('pullStatus').textContent = `抽到 ${tierName(pick.tier)}：${pick.title}`;
+      writeStore(PULLS_KEY, [pick, ...pulls].slice(0, 6));
+      pulling = false;
+      renderGacha();
+      $('pullBtn').textContent = '再抽一次';
+    }
+
+    // =========================================================================
+    // 9. 追蹤清單畫面
+    // =========================================================================
+    function formatRelativeTime(date) {
+      const diffMin = Math.floor((Date.now() - date.getTime()) / 60000);
+      if (diffMin < 1) return '剛剛發布';
+      if (diffMin < 60) return `${diffMin} 分鐘前`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} 小時前`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `${diffDay} 天前`;
+      return date.toLocaleDateString('zh-TW');
+    }
+
+    function channelCardHTML(ch) {
+      const feed = feeds[ch.id];
+      if (!feed && !feedErrors[ch.id]) {
+        return `
+          <div class="glass-card rounded-2xl p-5 animate-pulse space-y-4">
+            <div class="h-5 bg-slate-800 rounded w-1/3"></div>
+            <div class="h-32 bg-slate-800/80 rounded-xl"></div>
+            <div class="h-20 bg-slate-800/60 rounded-xl"></div>
+          </div>`;
+      }
+      if (!feed) {
+        return `
+          <article class="glass-card rounded-2xl p-5 border-rose-500/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-rose-300">⚠️ 無法讀取頻道（${escapeHTML(nameOf(ch))}）</h2>
+              <button onclick="removeChannel('${ch.id}')" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 rounded bg-slate-800">✕ 移除</button>
+            </div>
+            <p class="text-xs text-slate-400">${escapeHTML(feedErrors[ch.id])}。</p>
+          </article>`;
+      }
+
+      const latest = feed.videos[0];
+      const analysis = analyzeStreamerHabits(feed.videos);
+      const isNew = isUnread(ch);
+      const read = `onclick="markAsRead('${ch.id}')"`;
+      const link = escapeHTML(latest.link);
+
+      return `
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 transition ${isNew ? 'new-video-glow' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg font-bold text-white">${escapeHTML(nameOf(ch))}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${analysis.badge.color}">${analysis.badge.text}</span>
+                ${isNew ? '<span class="px-2 py-0.5 rounded-full text-xs font-black bg-cyan-400 text-slate-950 animate-bounce">NEW 新片</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${analysis.badge.desc} · ID: <span class="font-mono text-slate-500">${ch.id}</span></p>
+              ${feedErrors[ch.id] ? `<p class="text-xs text-amber-300 mt-1">目前連不上資料來源，顯示的是 ${formatRelativeTime(new Date(feed.fetchedAt)).replace('發布', '')}存下的資料</p>` : ''}
+            </div>
+            <button onclick="removeChannel('${ch.id}')" class="shrink-0 text-slate-500 hover:text-rose-400 text-xs px-2 py-1 rounded hover:bg-slate-800 transition" title="移除追蹤">✕ 移除</button>
+          </div>
+
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col sm:flex-row gap-3.5 items-center">
+            <a href="${link}" target="_blank" rel="noopener" ${read} class="w-full sm:w-40 shrink-0 overflow-hidden rounded-lg aspect-video bg-slate-800 relative group">
+              <img src="${escapeHTML(latest.thumbnail)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[10px] text-slate-200 font-medium">${formatRelativeTime(latest.pubDate)}</span>
+            </a>
+            <div class="flex-1 min-w-0 w-full space-y-2">
+              <div class="text-[11px] font-semibold text-cyan-400">最新發布動態</div>
+              <a href="${link}" target="_blank" rel="noopener" ${read} class="block text-sm font-bold text-slate-100 hover:text-cyan-300 line-clamp-2 leading-snug">${escapeHTML(latest.title)}</a>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a href="${link}" target="_blank" rel="noopener" ${read} class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">▶ 觀看影片</a>
+                <a href="https://www.youtube.com/channel/${ch.id}/live" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-semibold text-xs transition">🔴 前往直播間</a>
+                ${isNew ? `<button ${read} class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">✓ 標記已讀</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-300">📊 實況主作息雷達（近 ${analysis.sampleSize} 部影片統計）</span>
+              <span class="text-cyan-300 font-semibold">最常出沒：${analysis.peakSlot.label} (${analysis.peakSlot.pct}%)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${analysis.slots.map(slot => `
+                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800/80">
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>${slot.label.split(' ')[0]}</span><span class="font-bold text-slate-200">${slot.pct}%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="${slot.barColor} h-full rounded-full" style="width: ${slot.pct}%"></div>
+                  </div>
+                </div>`).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+              <span class="text-slate-400">近期主力關鍵字：</span>
+              ${analysis.topTags.length
+                ? analysis.topTags.map(tag => `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"># ${escapeHTML(tag)}</span>`).join('')
+                : '<span class="text-slate-500">多元綜合內容</span>'}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderTracker() {
+      $('channelsGrid').innerHTML = trackedChannels.length
+        ? trackedChannels.map(channelCardHTML).join('')
+        : `<div class="col-span-full glass-card rounded-2xl p-10 text-center space-y-2">
+             <p class="text-lg font-bold text-slate-300">目前還沒有追蹤任何實況主頻道</p>
+             <p class="text-sm text-slate-400">在上方輸入框貼上 YouTube 的 <code class="text-cyan-400">UC</code> 開頭頻道 ID，即可啟動作息雷達！</p>
+           </div>`;
+      const unread = trackedChannels.filter(isUnread).length;
+      document.title = (unread ? `(${unread}) ` : '') + BASE_TITLE;
+    }
+
+    const BASE_TITLE = document.title;
+
+    function renderEverything() {
+      renderSource();
+      renderTracker();
+      renderDeck();
+      renderPK();
+      renderGacha();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function markAsRead(channelId) {
+      const ch = trackedChannels.find(c => c.id === channelId);
+      const latest = feeds[channelId]?.videos[0];
+      if (!ch || !latest) return;
+      ch.lastSeenVideoId = latest.videoId;
+      ch.lastSeenAt = latest.pubDate.getTime();
+      saveChannels();
+      setTimeout(renderTracker); // 等連結先開啟再重畫
+    }
+
+    function removeChannel(channelId) {
+      trackedChannels = trackedChannels.filter(c => c.id !== channelId);
+      delete feeds[channelId];
+      delete feedErrors[channelId];
+      saveChannels();
+      saveFeeds();
+      pkRun++; pkActive = false;
+      renderEverything();
+    }
+
+    async function addChannel(id, alias) {
+      trackedChannels.unshift({ id, alias, lastSeenVideoId: null, addedAt: Date.now() });
+      saveChannels();
+      renderTracker();
+      await refreshFeeds([id]);
+      if (feeds[id]) { await loadCardFonts(allCards()); renderDeck(); renderPK(); }
+    }
+
+    function quickAddSample(channelId, alias) {
+      if (trackedChannels.some(c => c.id === channelId)) {
+        alert(`${alias} 已經在你的追蹤清單中囉！`);
+        return;
+      }
+      addChannel(channelId, alias);
+    }
+
+    // =========================================================================
+    // 10. 分頁
+    // =========================================================================
+    const VIEWS = ['track', 'cards', 'pk', 'gacha'];
+
+    function showView(name) {
+      if (!VIEWS.includes(name)) name = 'track';
+      VIEWS.forEach(v => {
+        $(`view-${v}`).hidden = v !== name;
+        $(`tab-${v}`).setAttribute('aria-selected', v === name);
+        $(`tab-${v}`).tabIndex = v === name ? 0 : -1;
+      });
+      if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
+    }
+
+    VIEWS.forEach((v, i) => {
+      $(`tab-${v}`).addEventListener('click', () => showView(v));
+      $(`tab-${v}`).addEventListener('keydown', e => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        const next = VIEWS[(i + step + VIEWS.length) % VIEWS.length];
+        showView(next);
+        $(`tab-${next}`).focus();
+      });
+    });
+    window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+
+    // =========================================================================
+    // 11. 表單與按鈕
+    // =========================================================================
+    if (API_KEY) {
+      $('channelIdLabel').textContent = 'YouTube @帳號、頻道網址或頻道 ID';
+      $('channelIdInput').placeholder = '例如：@帳號 或 UC 開頭的頻道 ID';
+    }
+
+    $('addChannelForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = $('channelIdInput').value.trim();
+      $('handleHelperBox').classList.add('hidden');
+
+      // 自動從純 UC 代碼、/channel/UC... 網址或 RSS 網址中抽出 24 碼 UC ID
+      const cleanId = raw.match(/(UC[a-zA-Z0-9_-]{22})/)?.[1];
+      if (cleanId) {
+        if (trackedChannels.some(c => c.id === cleanId)) {
+          alert('這個頻道已經在你的追蹤清單中囉！');
+          return;
+        }
+        addChannel(cleanId, $('channelAliasInput').value.trim());
+        $('channelIdInput').value = '';
+        $('channelAliasInput').value = '';
+        return;
+      }
+
+      // 若使用者貼了 @帳號代號 或頻道網址，提供一鍵跳轉去複製 ID 的引導
+      const handle = raw.match(/@([^\/?#&\s]+)/)?.[1];
+      if (handle && API_KEY) {
+        const btn = e.submitter || $('addChannelForm').querySelector('[type=submit]');
+        btn.disabled = true;
+        try {
+          let name = handle;
+          try { name = decodeURIComponent(handle); } catch (err) { /* 本來就不是網址編碼 */ }
+          const found = (await apiGet('channels', { part: 'id', forHandle: '@' + name })).items?.[0]?.id;
+          if (!found) { alert(`找不到 @${name}，請確認帳號有沒有打錯。`); return; }
+          if (trackedChannels.some(c => c.id === found)) { alert('這個頻道已經在你的追蹤清單中囉！'); return; }
+          const alias = $('channelAliasInput').value.trim();
+          $('channelIdInput').value = '';
+          $('channelAliasInput').value = '';
+          addChannel(found, alias);
+          return;
+        } catch (err) {
+          apiError = explainApiError(err); // API 不通就退回手動複製 ID 的引導
+          renderSource();
+        } finally { btn.disabled = false; }
+      }
+      if (handle) {
+        $('handleJumpLink').href = `https://www.youtube.com/@${handle}`;
+        $('handleHelperBox').classList.remove('hidden');
+        return;
+      }
+      alert('請貼上以 UC 開頭的 24 碼頻道 ID！\n（若你手邊只有 @帳號代號，也可以貼上來，系統會給你一鍵前往複製的傳送門）');
+    });
+
+    $('refreshAllBtn').addEventListener('click', async () => {
+      const btn = $('refreshAllBtn');
+      nextCheckAt = Date.now() + CHECK_INTERVAL;
+      btn.disabled = true;
+      btn.textContent = '刷新中…';
+      await refreshFeeds();
+      btn.disabled = false;
+      btn.textContent = '↻ 立即刷新';
+    });
+
+    $('testSoundBtn').addEventListener('click', () => {
+      showAlert('提醒測試成功', '追蹤的實況主發新片時，會跳出這條橫幅並播放提示音。');
+    });
+
+    $('notifyBtn').addEventListener('click', async () => {
+      if (Notification.permission === 'denied') {
+        alert('瀏覽器封鎖了這個網站的通知。請點網址列左邊的圖示，把「通知」改成允許。');
+        return;
+      }
+      await Notification.requestPermission();
+      updateNotifyBtn();
+    });
+
+    $('resetDemoBtn').addEventListener('click', () => {
+      if (confirm('確定要恢復成預設的範例頻道清單嗎？')) {
+        trackedChannels = makeDefaults();
+        saveChannels();
+        renderEverything();
+        refreshFeeds();
+      }
+    });
+
+    $('pkA').addEventListener('change', () => onPickSide('pkA', 'pkB'));
+    $('pkB').addEventListener('change', () => onPickSide('pkB', 'pkA'));
+    $('pkStart').addEventListener('click', startPK);
+    $('pullBtn').addEventListener('click', pullVideo);
+
+    // =========================================================================
+    // 12. 掛網監控（用實際時間計算，分頁在背景被瀏覽器降速也不會拖延）
+    // =========================================================================
+    function monitorTick() {
+      if (!isMonitoring) return;
+      if (Date.now() >= nextCheckAt) {
+        nextCheckAt = Date.now() + CHECK_INTERVAL;
+        refreshFeeds();
+      }
+      const left = Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000));
+      $('monitorLabel').textContent = `掛網監控：ON (${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')})`;
+    }
+
+    $('toggleMonitorBtn').addEventListener('click', () => {
+      isMonitoring = !isMonitoring;
+      const base = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold transition ';
+      $('toggleMonitorBtn').className = base + (isMonitoring ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700');
+      $('monitorDot').className = 'w-2 h-2 rounded-full ' + (isMonitoring ? 'bg-emerald-400 animate-ping' : 'bg-slate-500');
+      if (isMonitoring) { nextCheckAt = Date.now() + CHECK_INTERVAL; monitorTick(); }
+      else $('monitorLabel').textContent = '掛網監控：OFF';
+    });
+
+    setInterval(monitorTick, 1000);
+    document.addEventListener('visibilitychange', monitorTick);
+
+    // 初始化：先顯示上次存下的資料，再更新
+    loadState();
+    updateNotifyBtn();
+    showView(location.hash.slice(1));
+    renderEverything();
+    refreshFeeds().then(() => loadCardFonts(allCards())).then(() => { renderDeck(); renderPK(); });
+  </script>
+</body>
+</html>
