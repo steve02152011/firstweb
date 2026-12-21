@@ -7,7 +7,7 @@
   <meta name="description" content="專為3C遊戲與實況觀眾打造的輕量追蹤工具：輸入頻道ID即可掛網監控新片通知、一鍵直達直播間，並自動分析實況主肝指數與出沒黃金時段，還能變成卡牌對戰與影片轉蛋。" />
   
   <!-- Favicon & OG 社群分享卡 -->
-  <link rel="icon" type="image/png" href="favicon2.png" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAhFBMVEUVFRUKFRQiFRWcHh7KICE6FxfjIiPbIiN4GxvbISOAHB2jHh+kHyC4ICC3HiBdGRhBGBhrGhvaFxmiHR7dQEPHHiHzwcLxubndNDb8/Pv67+/phIbaHiD22dniW1zvsLGwHh8bDg4dICAyNTUJCgljYmK3t7fp6elCQkEhISGFhYXMzczS5JKuAAABxUlEQVRYw+2W63KCMBCFEy67blsQ46WNt7aCIvr+79eRSwhUaRL7px3POM6Ano/dk5CEsYf+vzjz+D12zw8CP3RHeAEgQuA5FzACQiR4ci2BPwMiIry4ATgLowoQh8wewdk4Lu0lIhrbIngSgfITAkSJFYFPWntdBEwsCHzUs5eIkTGBT674EY1r4MlVPxKY5hDfAkSmDVCVfWu1a0IV0HCImtGMzRMg9VgiUhcmKehDSNjrxWQouQ/KIr7FODUIIQZV/EyIXoomIcyh6V0sXt+6RcDcABCoDMRCLldrHQGBLUDKzVasXQDUAKR8v/RB5ceohXm3AinlciVENZvsM6i12QrnDH4DULbgOIwqRHfAZivamWAHoHIioftEun8q40z03kczQPt/QdQFoAHA11bUvh0R/J/80+srckuYDrk5+wAaBhDEA/usp61Gt2uIb55YeDL8/B+XZh5itQlQ9fLWX1Qv7FTfxpunLrUpAnR2d6iE9d2hCigwEA2c+zxdn7r0Hwxm40W7VNPO0KQp20tN+8wekOqA1B7AskPrPzj4WZbmjT93KYCx7FgT8qOTn7GsOJ3z/HwqHP0XBC8K5m5/6M/oC1X3NL63/nXQAAAAAElFTkSuQmCC" />
   <link rel="apple-touch-icon" href="favicon2.png" />
   <meta property="og:title" content="實況主追蹤與肝指數雷達 | 宅娛樂中控台" />
   <meta property="og:description" content="免註冊掛網追蹤實況主新片動態，自動分析肝指數稱號與黃金出沒時段！" />
@@ -23,61 +23,148 @@
     gtag('config', 'G-3WBLJB66GN');
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@700&display=swap');
-    body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background-color: #020617;
-      background-image: 
-        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
-      min-height: 100vh;
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Barlow+Condensed:wght@700&display=swap');
+
+    /* 配色與玻璃質感和 index.html 相同 */
+    :root {
+      --bg: #070b14; --ink: #020617; --soft: #94a3b8; --text: #cbd5e1; --cyan: #22d3ee; --cyan-soft: #67e8f9;
+      --glow: linear-gradient(90deg, #22d3ee, #5eead4, #34d399);
+      --num: 'Barlow Condensed', 'Noto Sans TC', sans-serif;
     }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font: 400 15px/1.6 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif; background: var(--bg); color: #f1f5f9; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    ::selection { background: #06b6d4; color: #fff; }
+    img, svg, canvas { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :where(button, a, select, input, summary):focus-visible { outline: 3px solid var(--cyan-soft); outline-offset: 2px; }
+    .wrap { max-width: 1152px; margin: 0 auto; padding-inline: 24px; }
+
+    /* ---------- 極光背景 ---------- */
+    .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .aurora i { position: absolute; border-radius: 50%; }
+    .aurora i:nth-child(1) { top: -160px; left: -160px; width: 600px; height: 600px; background: linear-gradient(45deg, rgba(8,145,178,.3), rgba(16,185,129,.25)); filter: blur(120px); animation: float1 22s ease-in-out infinite alternate; }
+    .aurora i:nth-child(2) { top: 33%; right: -160px; width: 650px; height: 650px; background: linear-gradient(135deg, rgba(79,70,229,.35), rgba(192,38,211,.25)); filter: blur(130px); animation: float2 26s ease-in-out infinite alternate; }
+    .aurora i:nth-child(3) { bottom: -128px; left: 25%; width: 700px; height: 600px; background: linear-gradient(0deg, rgba(20,184,166,.25), rgba(37,99,235,.3)); filter: blur(140px); animation: float3 30s ease-in-out infinite alternate; }
+    .aurora::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff05 1px, transparent 1px) 0 0 / 4rem 4rem, linear-gradient(#ffffff05 1px, transparent 1px) 0 0 / 4rem 4rem; mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, #000 70%, transparent); -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, #000 70%, transparent); }
+    @keyframes float1 { 33% { transform: translate(70px, -60px) scale(1.15) } 66% { transform: translate(-50px, 40px) scale(.95) } }
+    @keyframes float2 { 40% { transform: translate(-90px, 50px) scale(1.25) } 75% { transform: translate(60px, -40px) scale(.9) } }
+    @keyframes float3 { 50% { transform: translate(50px, 80px) scale(1.2) } }
+
+    .glass, .channel, .empty {
+      background: rgba(15,23,42,.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.1); border-radius: 24px;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.1);
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
-      50% { box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.25); }
-    }
-    .new-video-glow {
-      border-color: rgba(6, 182, 212, 0.85);
-      animation: pulseGlow 2.5s infinite;
-    }
+
+    /* ---------- 導覽列 ---------- */
+    .nav { position: sticky; top: 0; z-index: 40; background: rgba(15,23,42,.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 80px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(45deg, #22d3ee, #2dd4bf, #6366f1); color: var(--ink); font-size: 18px; font-weight: 900; box-shadow: 0 10px 15px -3px rgba(6,182,212,.2); }
+    .brand span { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .brand small { display: block; font-size: 12px; font-weight: 500; color: rgba(34,211,238,.85); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a { padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text); transition: background .15s, color .15s; }
+    .nav-links a:hover { background: rgba(255,255,255,.05); color: #fff; }
+    .nav-links a[aria-current] { color: var(--cyan-soft); background: rgba(8,51,68,.3); box-shadow: inset 0 0 0 1px rgba(6,182,212,.35); }
+
+    /* ---------- 標題 ---------- */
+    .hero { padding-block: 52px 32px; text-align: center; }
+    .hero h1 { display: inline-block; font-size: clamp(30px, 5.4vw, 60px); font-weight: 900; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; color: transparent; background: linear-gradient(90deg, #fff, #cffafe, #22d3ee); background-clip: text; -webkit-background-clip: text; }
+    .hero p { margin-top: 12px; font-size: clamp(16px, 2vw, 20px); font-weight: 600; color: var(--cyan-soft); }
+    .hero-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+    #toggleMonitorBtn::before { content: ''; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #64748b; }
+    #toggleMonitorBtn[aria-pressed="true"]::before { background: #34d399; box-shadow: 0 0 10px #34d399; }
 
     /* ---------- 分頁 ---------- */
-    .tabbar { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .tabbar { display: flex; gap: 4px; width: fit-content; max-width: 100%; margin: 0 auto; padding: 6px; border-radius: 18px; overflow-x: auto; scrollbar-width: none; }
     .tabbar::-webkit-scrollbar { display: none; }
-    .tab {
-      flex: none; padding: 10px 16px 12px; font-size: 15px; font-weight: 700; color: #94a3b8;
-      border-bottom: 3px solid transparent; transition: color .15s, border-color .15s;
-    }
-    .tab:hover { color: #e2e8f0; }
-    .tab[aria-selected="true"] { color: #fff; border-color: #22c7f2; }
-    :where(button, a, select, input, summary):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-    [hidden] { display: none !important; }
+    .tab { flex: none; padding: 11px 24px; border-radius: 12px; font-weight: 700; color: var(--text); transition: background .15s, color .15s; }
+    .tab:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .tab[aria-selected="true"] { background: var(--glow); color: var(--ink); font-weight: 800; box-shadow: 0 8px 20px -6px rgba(6,182,212,.5); }
 
-    .view-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
-    .view-head h2 { font-size: 26px; font-weight: 900; line-height: 1.25; }
-    .view-head p { color: #a9b6c9; font-size: 14px; margin-top: 4px; max-width: 46em; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px;
-      border-radius: 8px; font-size: 14px; font-weight: 700; background: #1e293b; color: #e2e8f0; transition: background .15s;
-    }
-    .btn:hover { background: #334155; }
-    .btn-main { background: #fff; color: #0b1020; }
-    .btn-main:hover { background: #d5e6f5; }
+    /* ---------- 新片提醒 ---------- */
+    .alert { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: min(420px, calc(100vw - 40px)); display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: rgba(15,23,42,.94); border: 1px solid rgba(6,182,212,.5); box-shadow: 0 25px 50px -12px rgba(0,0,0,.7); }
+    .alert div { flex: 1; min-width: 0; }
+    .alert strong { display: block; font-size: 16px; color: var(--cyan-soft); }
+    .alert p { font-size: 14px; line-height: 1.5; color: var(--text); }
+
+    main { padding-block: 32px 72px; }
+
+    /* ---------- 新增頻道 ---------- */
+    .add { padding: 26px 28px 20px; margin-bottom: 28px; }
+    .add-form { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 14px; align-items: end; }
+    .add-form label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .add-form input { width: 100%; height: 48px; padding: 0 16px; background: rgba(2,6,23,.7); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; font-size: 16px; }
+    .add-form input::placeholder { color: #7c8ba1; }
+    .add-form input:focus { outline: 0; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,.2); }
+    .add-form .btn { min-height: 48px; padding-inline: 26px; font-size: 16px; }
+    .add-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 16px; font-size: 14px; color: var(--soft); }
+    .add-foot summary { cursor: pointer; font-weight: 700; color: var(--cyan-soft); }
+    .add-foot ol { margin: 10px 0 4px 1.4em; max-width: 44em; }
+    .add-info { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+    .add-info button { font-weight: 700; color: var(--cyan-soft); text-decoration: underline; text-underline-offset: 3px; }
+    .add-info .warn { color: #fcd34d; font-weight: 700; }
+    .helper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 14px 16px; background: rgba(8,51,68,.5); border-radius: 14px; font-size: 14px; }
+    .helper p { flex: 1 1 320px; }
+
+    /* ---------- 頻道 ---------- */
+    .channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+    .channel { padding: 26px; transition: border-color .3s; display: flex; flex-direction: column; gap: 18px; }
+    .channel:hover { border-color: rgba(6,182,212,.35); }
+    .channel.new { border-color: var(--cyan); background: rgba(8,51,68,.6); box-shadow: 0 0 36px -6px rgba(34,211,238,.45); }
+    .ch-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .ch-head h2 { font-size: 24px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+    .ch-head p { font-size: 14px; color: var(--soft); }
+    .tag { display: inline-block; margin-top: 6px; padding: 1px 9px; background: rgba(6,182,212,.18); color: var(--cyan-soft); box-shadow: inset 0 0 0 1px rgba(34,211,238,.35); font-size: 14px; font-weight: 700; border-radius: 99px; }
+    .tag.gone { background: rgba(244,63,94,.16); color: #fda4af; box-shadow: inset 0 0 0 1px rgba(244,63,94,.4); }
+    .link-btn { flex: none; min-height: 32px; padding: 0 6px; font-size: 14px; color: var(--soft); }
+    .link-btn:hover { color: #fff; text-decoration: underline; }
+    .latest { display: grid; grid-template-columns: 190px 1fr; gap: 16px; }
+    .thumb { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; align-self: start; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb::after { content: ''; position: absolute; left: 10px; bottom: 10px; width: 22px; height: 26px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform .15s; transform-origin: 0 100%; }
+    .thumb:hover::after { transform: scale(1.5); }
+    .latest-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; font-weight: 700; line-height: 1.5; }
+    .latest-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .latest time { display: block; margin-top: 4px; font-size: 14px; color: var(--soft); }
+    .channel.new .latest time { color: var(--cyan-soft); font-weight: 700; }
+    .ch-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ch-actions .btn { min-height: 38px; }
+    .hours { margin-top: auto; }
+    .hours-label { font-size: 14px; color: var(--soft); }
+    .hours-label strong { color: #fff; }
+    .hours-bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 58px; align-items: end; margin-top: 8px; border-bottom: 1px solid rgba(255,255,255,.35); }
+    .hours-bars i { background: #475569; border-radius: 3px 3px 0 0; }
+    .hours-bars i.peak { background: linear-gradient(#22d3ee, #34d399); }
+    .hours-axis { display: flex; justify-content: space-between; font: 700 16px/1.5 var(--num); color: var(--soft); }
+    .keywords { font-size: 14px; color: var(--soft); }
+    .channel .stale { color: #fcd34d; }
+    .skeleton { min-height: 330px; animation: breathe 1.1s ease-in-out infinite alternate; }
+    @keyframes breathe { to { opacity: .45 } }
+    footer { background: rgba(2,6,23,.6); text-align: center; border-top: 1px solid rgba(255,255,255,.1); padding-block: 24px 40px; font-size: 14px; color: var(--soft); }
+
+    .view-head { text-align: center; margin-bottom: 32px; }
+    .view-head h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.25; }
+    .view-head h2::after { content: ''; display: block; width: 80px; height: 6px; margin: 12px auto 16px; border-radius: 9px; background: linear-gradient(90deg, #22d3ee, #2dd4bf); }
+    .view-head p { color: #cbd5e1; max-width: 40em; margin: 0 auto; text-wrap: balance; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #e2e8f0; transition: background .2s, border-color .2s, filter .2s; }
+    .btn:hover { background: rgba(255,255,255,.12); border-color: rgba(34,211,238,.45); }
+    .btn-main { background: linear-gradient(90deg, #22d3ee, #5eead4, #34d399); border-color: transparent; color: #020617; box-shadow: 0 10px 22px -8px rgba(6,182,212,.5); }
+    .btn-main:hover { background: linear-gradient(90deg, #22d3ee, #5eead4, #34d399); border-color: transparent; filter: brightness(1.1); }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .empty { padding: 56px 20px; text-align: center; color: #a9b6c9; border: 2px dashed #334155; border-radius: 12px; }
+    .empty { padding: 56px 20px; text-align: center; color: #a9b6c9; ; }
     .empty strong { display: block; color: #fff; font-size: 18px; margin-bottom: 6px; }
     .empty .btn { margin-top: 16px; }
 
     /* ---------- 卡牌 ---------- */
-    .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 32px 24px; }
+    .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 340px)); justify-content: center; gap: 32px 24px; }
     .deck-item { max-width: 340px; width: 100%; margin: 0 auto; }
     .card-tilt { perspective: 900px; }
     .card-canvas { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 6%/4.3%; transition: transform .18s ease-out; }
@@ -88,10 +175,10 @@
     .formula dt { color: #fff; font-weight: 700; }
 
     /* ---------- PK ---------- */
-    .arena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .arena { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
     .side label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
     .side select {
-      width: 100%; min-height: 42px; padding: 0 10px; margin-bottom: 12px; border-radius: 8px; font-size: 15px;
+      width: 100%; min-height: 42px; padding: 0 10px; margin-bottom: 12px; border-radius: 12px; font-size: 15px;
       background: #0f172a; color: #fff; border: 2px solid var(--side);
     }
     .side-red { --side: #ff5a68; } .side-blue { --side: #4da3ff; }
@@ -121,10 +208,7 @@
     .flip.charging .flip-inner { animation: charge .11s linear infinite alternate; }
     @keyframes charge { from { transform: rotate(-1.6deg) } to { transform: rotate(1.6deg) scale(1.02) } }
     .face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .face-back {
-      display: grid; place-items: center; color: #22c7f2; background: #101a33; border: 10px solid #22c7f2;
-      background-image: repeating-conic-gradient(from 0deg, #16234a 0 7.5deg, #101a33 7.5deg 15deg);
-    }
+    .face-back { display: grid; place-items: center; color: #5eead4; background: repeating-conic-gradient(#0f2b3d 0 7.5deg, #0b1f31 7.5deg 15deg); border: 8px solid #2dd4bf; }
     .face-back span { font: 700 150px/1 'Barlow Condensed', sans-serif; }
     .face-front { transform: rotateY(180deg); background: var(--tier); color: #0b1020; padding: 14px; display: flex; flex-direction: column; }
     .face-front .tier { font: 700 58px/.9 'Barlow Condensed', sans-serif; display: flex; justify-content: space-between; align-items: end; padding: 2px 4px 10px; }
@@ -156,155 +240,108 @@
       .arena { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
       .bout { grid-column: 1 / -1; grid-row: 2; }
       .gacha { grid-template-columns: 1fr; }
-      .tab { padding-inline: 12px; }
-      header.sticky { position: static; }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { padding-inline: 16px; }
+      .nav .wrap { height: 64px; }
+      .nav-links a { padding-inline: 11px; }
+      .nav-links a[aria-current] { display: none; }
+      .hero { padding-block: 32px 24px; }
+      .tab { padding: 10px 12px; font-size: 14px; }
+      .tabbar { gap: 0; padding: 5px; }
+      main { padding-block: 22px 48px; }
+      .add { padding: 20px 18px 16px; }
+      .add-form { grid-template-columns: 1fr; }
+      .channel { padding: 20px 18px; }
+      .latest { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
-<body class="text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
+<body>
 
-  <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition border border-slate-700">
-          <span>←</span>
-          <span>回首頁</span>
-        </a>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-fuchsia-400 bg-clip-text text-transparent">
-            實況主追蹤與肝指數雷達
-          </h1>
-          <p class="text-xs text-slate-400 hidden sm:block">輕量掛網追動態 × 近 15 部影片作息數據分析</p>
-        </div>
-      </div>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-      <!-- 掛網監控控制列 -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <button id="testSoundBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm text-amber-300 border border-amber-500/30 transition" title="Demo 測試新片通知與提示音">
-          🔔 測試提醒
-        </button>
-        <button id="notifyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm text-slate-200 border border-slate-600 transition">
-          開啟桌面通知
-        </button>
-        <button id="refreshAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm text-cyan-300 border border-cyan-500/30 transition">
-          ↻ 立即刷新
-        </button>
-        <button id="toggleMonitorBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs sm:text-sm font-semibold transition">
-          <span id="monitorDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span id="monitorLabel">掛網監控：ON (05:00)</span>
-        </button>
-      </div>
-    </div>
-    <div class="max-w-6xl mx-auto px-4">
-      <div class="tabbar" role="tablist" aria-label="功能">
-        <button type="button" class="tab" role="tab" id="tab-track" aria-controls="view-track" aria-selected="true">追蹤雷達</button>
-        <button type="button" class="tab" role="tab" id="tab-cards" aria-controls="view-cards" aria-selected="false">實況主卡牌</button>
-        <button type="button" class="tab" role="tab" id="tab-pk" aria-controls="view-pk" aria-selected="false">PK 對戰</button>
-        <button type="button" class="tab" role="tab" id="tab-gacha" aria-controls="view-gacha" aria-selected="false">影片轉蛋</button>
-      </div>
+  <header class="nav">
+    <div class="wrap">
+      <a href="index.html" class="brand" title="回首頁"><b>林</b><span>林靖淇<small>Game Design & 3D</small></span></a>
+      <nav class="nav-links" aria-label="網站">
+        <a href="index.html">首頁</a>
+        <a href="rps.html">爆彩猜拳</a>
+        <a href="yt-tracker.html" aria-current="page">實況主雷達</a>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- 新片通知橫幅 -->
-    <div id="alertBanner" class="hidden rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-3.5 flex items-center justify-between gap-4 shadow-lg">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🚨</span>
-        <div>
-          <p class="text-sm font-bold text-amber-300" id="alertTitle">發現新影片動態！</p>
-          <p class="text-xs text-slate-200 mt-0.5" id="alertMessage">你追蹤的實況主剛剛發布了新影片。</p>
-        </div>
-      </div>
-      <button onclick="hideAlert()" class="px-2.5 py-1 rounded bg-slate-900/70 hover:bg-slate-800 text-xs text-slate-300 border border-slate-700">
-        關閉
-      </button>
+  <section class="hero wrap">
+    <h1>實況主追蹤與肝指數雷達</h1>
+    <p>有新片就通知，順便看看誰最肝。</p>
+    <div class="hero-tools">
+      <button id="toggleMonitorBtn" type="button" class="btn" aria-pressed="true"><span id="monitorLabel">掛網監控：開</span></button>
+      <button id="refreshAllBtn" type="button" class="btn">立即刷新</button>
+      <button id="testSoundBtn" type="button" class="btn">測試提醒</button>
+      <button id="notifyBtn" type="button" class="btn">開啟桌面通知</button>
     </div>
+  </section>
 
-    <div id="view-track" role="tabpanel" aria-labelledby="tab-track" class="space-y-6">
-    <!-- 新增頻道控制面板 -->
-    <section class="glass-card rounded-2xl p-5 shadow-xl space-y-3">
-      <form id="addChannelForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <div class="sm:col-span-5">
-          <label for="channelIdInput" class="block text-xs font-medium text-slate-300 mb-1">
-            <span id="channelIdLabel">YouTube 頻道 ID（UC 開頭 24 碼）</span> <span class="text-rose-400">*</span>
-          </label>
-          <input
-            id="channelIdInput"
-            type="text"
-            placeholder="例如：UCYNcEgQUgIdiToMKBpbxuBQ"
-            required
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-          />
-        </div>
-        <div class="sm:col-span-4">
-          <label for="channelAliasInput" class="block text-xs font-medium text-slate-300 mb-1">
-            自訂備註名稱（選填，留空自動抓頻道名稱）
-          </label>
-          <input
-            id="channelAliasInput"
-            type="text"
-            placeholder="例如：狗仔隊長（可不填）"
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-          />
-        </div>
-        <div class="sm:col-span-3 flex items-end">
-          <button
-            type="submit"
-            class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer"
-          >
-            + 加入追蹤雷達
-          </button>
-        </div>
-      </form>
+  <div class="wrap">
+    <div class="tabbar glass" role="tablist" aria-label="功能">
+      <button type="button" class="tab" role="tab" id="tab-track" aria-controls="view-track" aria-selected="true">追蹤雷達</button>
+      <button type="button" class="tab" role="tab" id="tab-cards" aria-controls="view-cards" aria-selected="false">實況主卡牌</button>
+      <button type="button" class="tab" role="tab" id="tab-pk" aria-controls="view-pk" aria-selected="false">PK 對戰</button>
+      <button type="button" class="tab" role="tab" id="tab-gacha" aria-controls="view-gacha" aria-selected="false">影片轉蛋</button>
+    </div>
+  </div>
 
-      <!-- 當使用者輸入 @代號 時顯示的貼心引導框（預設隱藏） -->
-      <div id="handleHelperBox" class="hidden rounded-xl bg-cyan-950/50 border border-cyan-500/40 p-3.5 text-xs text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <p class="font-bold text-cyan-300">💡 偵測到你輸入了 @帳號代號，因為 YouTube 公開 RSS 僅認 UC 開頭代碼：</p>
-          <p class="text-slate-300">請點右側按鈕開啟頻道頁 ➔ 點簡介下方 <strong class="text-white">「...更多」</strong> ➔ <strong class="text-white">「分享頻道」</strong> ➔ <strong class="text-amber-300">「複製頻道 ID」</strong> 再貼回上方即可！</p>
-        </div>
-        <a id="handleJumpLink" href="#" target="_blank" rel="noopener" class="shrink-0 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-center transition">
-          前往頻道複製 ID ↗
-        </a>
-      </div>
+  <div id="alertBanner" class="alert" role="status" hidden>
+    <div><strong id="alertTitle"></strong><p id="alertMessage"></p></div>
+    <button type="button" class="btn" onclick="hideAlert()">關閉</button>
+  </div>
 
-      <!-- 底部教學與預設範例快捷鍵 -->
-      <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <details class="group">
-          <summary class="cursor-pointer text-cyan-400 hover:text-cyan-300 font-medium list-none inline-flex items-center gap-1">
-            <span>❓ 如何快速取得任何實況主的 UC 頻道 ID？</span>
-          </summary>
-          <div class="mt-2 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 space-y-1 leading-relaxed">
-            <p>1. 打開實況主的 YouTube 頻道首頁，點擊簡介下方的 <strong class="text-white">「...更多」</strong>。</p>
-            <p>2. 滑到彈出視窗最下方，點擊 <strong class="text-white">「分享頻道」</strong> ➔ 點選 <strong class="text-cyan-300">「複製頻道 ID」</strong>。</p>
-            <p>3. 回到這裡貼上（固定為 <code class="text-amber-300">UC</code> 開頭共 24 碼），名單會永久儲存在你的瀏覽器裡！</p>
+  <main class="wrap">
+
+    <!-- 追蹤雷達 -->
+    <section id="view-track" role="tabpanel" aria-labelledby="tab-track">
+      <div class="add glass">
+        <form id="addChannelForm" class="add-form">
+          <div>
+            <label for="channelIdInput" id="channelIdLabel">YouTube 頻道 ID（UC 開頭 24 碼）</label>
+            <input id="channelIdInput" type="text" placeholder="例如：UCYNcEgQUgIdiToMKBpbxuBQ" autocomplete="off" required>
           </div>
-        </details>
+          <div>
+            <label for="channelAliasInput">自訂名稱（可不填）</label>
+            <input id="channelAliasInput" type="text" placeholder="留空就用頻道名稱" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-main">加入追蹤</button>
+        </form>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" onclick="quickAddSample('UCvhViFXvb5Y83YGEpRX1cvg', 'Millsage')" class="text-cyan-400 hover:text-cyan-300 underline">
-            + 範例頻道 (Millsage)
-          </button>
-          <span id="sourceStatus" class="text-slate-400"></span>
-          <span id="channelCountBadge" class="text-slate-400">目前追蹤：0 個頻道</span>
-          <button id="resetDemoBtn" type="button" class="text-slate-500 hover:text-slate-300 underline">
-            恢復預設範例
-          </button>
+        <div id="handleHelperBox" class="helper" hidden>
+          <p>目前只能用 UC 開頭的頻道 ID。到頻道頁點簡介的「...更多」，再按「分享頻道」、「複製頻道 ID」，貼回上面就可以了。</p>
+          <a id="handleJumpLink" href="#" target="_blank" rel="noopener" class="btn btn-main">前往頻道</a>
+        </div>
+
+        <div class="add-foot">
+          <details>
+            <summary>怎麼找到頻道 ID</summary>
+            <ol>
+              <li>打開實況主的 YouTube 頻道首頁，點簡介的「...更多」。</li>
+              <li>滑到最下面，按「分享頻道」，再按「複製頻道 ID」。</li>
+              <li>回到這裡貼上。清單會存在你的瀏覽器裡。</li>
+            </ol>
+          </details>
+          <div class="add-info">
+            <span id="sourceStatus"></span>
+            <span id="channelCountBadge"></span>
+            <button type="button" onclick="quickAddSample('UCvhViFXvb5Y83YGEpRX1cvg', 'Millsage')">加入範例 Millsage</button>
+            <button id="resetDemoBtn" type="button">恢復預設清單</button>
+          </div>
         </div>
       </div>
+      <div id="channelsGrid" class="channels"></div>
     </section>
-
-    <!-- 頻道追蹤與數據分析卡片網格 -->
-    <section id="channelsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- 由 JavaScript 動態渲染卡片 -->
-    </section>
-
-    </div>
 
     <!-- 卡牌 -->
     <section id="view-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
@@ -340,7 +377,7 @@
         <strong>至少要有兩張卡才能開打</strong>再追蹤一個頻道就可以了。<br>
         <button type="button" class="btn btn-main" onclick="quickAddSample('UCvhViFXvb5Y83YGEpRX1cvg', 'Millsage')">加入範例頻道 Millsage</button>
       </div>
-      <div id="arena" class="arena">
+      <div id="arena" class="arena glass">
         <div class="side side-red" id="sideA">
           <label for="pkA">紅方</label><select id="pkA"></select>
           <canvas id="pkCardA" class="card-canvas" width="750" height="1050" role="img"></canvas>
@@ -391,16 +428,17 @@
 
   </main>
 
-  <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-500 border-t border-slate-900 mt-8">
-    <p>宅娛樂中控台 (ChillPlay Hub) — 純前端輕量實況追蹤與作息數據分析工具</p>
-    <p class="mt-1">資料自動儲存於本機瀏覽器 LocalStorage · 支援電腦副螢幕掛網與手機版瀏覽</p>
+  <footer>
+    <div class="wrap">
+      <p>宅娛樂中控台 ChillPlay Hub。追蹤清單只存在你的瀏覽器裡。</p>
+    </div>
   </footer>
 
   <script>
     // =========================================================================
     // ★ 把 YouTube API 金鑰貼在下面兩個引號中間（留空就走免費備援線路，沒有觀看數）
     // =========================================================================
-    const YOUTUBE_API_KEY = 'AIzaSyDHcwaSjKC9CfO_9O7CchG9Brra8wn2rmE';
+    const YOUTUBE_API_KEY = '';
 
     // =========================================================================
     // 1. 狀態與 LocalStorage 管理
@@ -499,17 +537,17 @@
     function showAlert(title, message, url) {
       $('alertTitle').textContent = title;
       $('alertMessage').textContent = message;
-      $('alertBanner').classList.remove('hidden');
+      $('alertBanner').hidden = false;
       playNotes([587.33, 880]);
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          const n = new Notification(title, { body: message, icon: 'favicon2.png' });
+          const n = new Notification(title, { body: message, icon: document.querySelector('link[rel=icon]').href });
           n.onclick = () => { window.focus(); if (url) window.open(url, '_blank', 'noopener'); n.close(); };
         } catch (e) { console.warn('此裝置不支援網頁桌面通知：', e); }
       }
     }
 
-    function hideAlert() { $('alertBanner').classList.add('hidden'); }
+    function hideAlert() { $('alertBanner').hidden = true; }
 
     function updateNotifyBtn() {
       const btn = $('notifyBtn');
@@ -585,7 +623,7 @@
     function renderSource() {
       const el = $('sourceStatus');
       el.textContent = !API_KEY ? '資料來源：備援線路' : apiError ? `資料來源：備援線路（官方 API：${apiError}）` : '資料來源：YouTube 官方 API';
-      el.style.color = API_KEY && apiError ? '#fcd34d' : '';
+      el.classList.toggle('warn', Boolean(API_KEY && apiError));
     }
 
     async function fetchChannelFeed(channelId) {
@@ -714,24 +752,25 @@
 
       let badge;
       if (daysSinceLast >= 14) {
-        badge = { text: `🚨 失蹤人口警報 (已 ${daysSinceLast} 天未更)`, color: 'bg-rose-500/20 text-rose-300 border-rose-500/40', desc: `平常約 ${avg} 天更新，近期休眠中` };
+        badge = { text: `失蹤人口，已 ${daysSinceLast} 天沒更新`, gone: true, desc: `平常約 ${avg} 天更新，近期休眠中` };
       } else if (avgIntervalDays <= 1.5) {
-        badge = { text: '🔥 日更肝帝', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40', desc: `平均每 ${avg} 天就發片，產量極高` };
+        badge = { text: '日更肝帝', desc: `平均每 ${avg} 天就發片，產量極高` };
       } else if (avgIntervalDays <= 4.5) {
-        badge = { text: '⚡ 穩定高產', color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', desc: `平均每 ${avg} 天更新一次` };
+        badge = { text: '穩定高產', desc: `平均每 ${avg} 天更新一次` };
       } else if (avgIntervalDays <= 10) {
-        badge = { text: '🍵 佛系更新', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', desc: `平均約 ${avg} 天出沒一次` };
+        badge = { text: '佛系更新', desc: `平均約 ${avg} 天出沒一次` };
       } else {
-        badge = { text: '🐢 緣分更新', color: 'bg-purple-500/20 text-purple-300 border-purple-500/40', desc: `平均約 ${Math.round(avgIntervalDays)} 天才更新一次` };
+        badge = { text: '緣分更新', desc: `平均約 ${Math.round(avgIntervalDays)} 天才更新一次` };
       }
 
       const slots = [
-        { label: '深夜修仙 (00-06)', count: 0, barColor: 'bg-indigo-400' },
-        { label: '早起晨間 (06-12)', count: 0, barColor: 'bg-emerald-400' },
-        { label: '下午時段 (12-18)', count: 0, barColor: 'bg-amber-400' },
-        { label: '黃金夜貓 (18-24)', count: 0, barColor: 'bg-cyan-400' }
+        { label: '深夜', count: 0 },
+        { label: '早上', count: 0 },
+        { label: '下午', count: 0 },
+        { label: '晚上', count: 0 }
       ];
-      videos.forEach(v => slots[SLOT_OF(v.pubDate.getHours())].count++);
+      const hours = Array(24).fill(0);
+      videos.forEach(v => { slots[SLOT_OF(v.pubDate.getHours())].count++; hours[v.pubDate.getHours()]++; });
 
       let peakIndex = 0;
       slots.forEach((s, i) => {
@@ -758,7 +797,7 @@
         .slice(0, 4)
         .map(([word]) => word);
 
-      return { badge, slots, peakIndex, peakSlot: slots[peakIndex], topTags, sampleSize: videos.length, avgIntervalDays, daysSinceLast };
+      return { badge, hours, peakIndex, peakSlot: slots[peakIndex], topTags, sampleSize: videos.length, avgIntervalDays, daysSinceLast };
     }
 
     // =========================================================================
@@ -967,6 +1006,11 @@
       ctx.fillText(`${card.attr.name}，近 ${card.videos.length} 部影片`, 44, 1012);
       ctx.textAlign = 'right';
       ctx.fillText('實況主卡牌', W - 44, 1012);
+      ctx.strokeStyle = card.attr.color; // 外框
+      ctx.lineWidth = 24;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, W, H, 45);
+      ctx.stroke();
       ctx.restore();
 
       canvas.setAttribute('aria-label', `${card.name}，${card.tier}，總分 ${card.total}，${STATS.map(s => s.label + ' ' + showStat(card.stats[s.key])).join('，')}`);
@@ -1253,95 +1297,61 @@
 
     function channelCardHTML(ch) {
       const feed = feeds[ch.id];
-      if (!feed && !feedErrors[ch.id]) {
-        return `
-          <div class="glass-card rounded-2xl p-5 animate-pulse space-y-4">
-            <div class="h-5 bg-slate-800 rounded w-1/3"></div>
-            <div class="h-32 bg-slate-800/80 rounded-xl"></div>
-            <div class="h-20 bg-slate-800/60 rounded-xl"></div>
-          </div>`;
-      }
+      const remove = `<button type="button" class="link-btn" onclick="removeChannel('${ch.id}')" aria-label="移除 ${escapeHTML(nameOf(ch))}">移除</button>`;
+      if (!feed && !feedErrors[ch.id]) return '<div class="channel skeleton"></div>';
       if (!feed) {
         return `
-          <article class="glass-card rounded-2xl p-5 border-rose-500/40 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-bold text-rose-300">⚠️ 無法讀取頻道（${escapeHTML(nameOf(ch))}）</h2>
-              <button onclick="removeChannel('${ch.id}')" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 rounded bg-slate-800">✕ 移除</button>
-            </div>
-            <p class="text-xs text-slate-400">${escapeHTML(feedErrors[ch.id])}。</p>
+          <article class="channel">
+            <div class="ch-head"><div><h2>${escapeHTML(nameOf(ch))}</h2><p>無法讀取頻道：${escapeHTML(feedErrors[ch.id])}。</p></div>${remove}</div>
           </article>`;
       }
 
       const latest = feed.videos[0];
-      const analysis = analyzeStreamerHabits(feed.videos);
+      const { badge, hours, peakIndex, peakSlot, topTags, sampleSize } = analyzeStreamerHabits(feed.videos);
       const isNew = isUnread(ch);
-      const read = `onclick="markAsRead('${ch.id}')"`;
-      const link = escapeHTML(latest.link);
+      const link = `href="${escapeHTML(latest.link)}" target="_blank" rel="noopener" onclick="markAsRead('${ch.id}')"`;
+      const most = Math.max(...hours);
 
       return `
-        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 transition ${isNew ? 'new-video-glow' : ''}">
-          <div class="flex items-start justify-between gap-2">
+        <article class="channel ${isNew ? 'new' : ''}">
+          <div class="ch-head">
             <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-bold text-white">${escapeHTML(nameOf(ch))}</h2>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${analysis.badge.color}">${analysis.badge.text}</span>
-                ${isNew ? '<span class="px-2 py-0.5 rounded-full text-xs font-black bg-cyan-400 text-slate-950 animate-bounce">NEW 新片</span>' : ''}
-              </div>
-              <p class="text-xs text-slate-400 mt-1">${analysis.badge.desc} · ID: <span class="font-mono text-slate-500">${ch.id}</span></p>
-              ${feedErrors[ch.id] ? `<p class="text-xs text-amber-300 mt-1">目前連不上資料來源，顯示的是 ${formatRelativeTime(new Date(feed.fetchedAt)).replace('發布', '')}存下的資料</p>` : ''}
+              <h2>${escapeHTML(nameOf(ch))}</h2>
+              <p>${badge.desc}</p>
+              <span class="tag ${badge.gone ? 'gone' : ''}">${badge.text}</span>
+              ${feedErrors[ch.id] ? `<p class="stale">目前連不上資料來源，顯示的是${formatRelativeTime(new Date(feed.fetchedAt)).replace('發布', '')}存下的資料</p>` : ''}
             </div>
-            <button onclick="removeChannel('${ch.id}')" class="shrink-0 text-slate-500 hover:text-rose-400 text-xs px-2 py-1 rounded hover:bg-slate-800 transition" title="移除追蹤">✕ 移除</button>
+            ${remove}
           </div>
 
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col sm:flex-row gap-3.5 items-center">
-            <a href="${link}" target="_blank" rel="noopener" ${read} class="w-full sm:w-40 shrink-0 overflow-hidden rounded-lg aspect-video bg-slate-800 relative group">
-              <img src="${escapeHTML(latest.thumbnail)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[10px] text-slate-200 font-medium">${formatRelativeTime(latest.pubDate)}</span>
-            </a>
-            <div class="flex-1 min-w-0 w-full space-y-2">
-              <div class="text-[11px] font-semibold text-cyan-400">最新發布動態</div>
-              <a href="${link}" target="_blank" rel="noopener" ${read} class="block text-sm font-bold text-slate-100 hover:text-cyan-300 line-clamp-2 leading-snug">${escapeHTML(latest.title)}</a>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <a href="${link}" target="_blank" rel="noopener" ${read} class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">▶ 觀看影片</a>
-                <a href="https://www.youtube.com/channel/${ch.id}/live" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-semibold text-xs transition">🔴 前往直播間</a>
-                ${isNew ? `<button ${read} class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">✓ 標記已讀</button>` : ''}
+          <div class="latest">
+            <a ${link} class="thumb" aria-label="觀看 ${escapeHTML(latest.title)}"><img src="${escapeHTML(latest.thumbnail)}" alt=""></a>
+            <div>
+              <a ${link} class="latest-title">${escapeHTML(latest.title)}</a>
+              <time datetime="${latest.pubDate.toISOString()}">${isNew ? '新片，' : ''}${formatRelativeTime(latest.pubDate)}</time>
+              <div class="ch-actions">
+                <a ${link} class="btn btn-main">觀看影片</a>
+                <a href="https://www.youtube.com/channel/${ch.id}/live" target="_blank" rel="noopener" class="btn">前往直播間</a>
+                ${isNew ? `<button type="button" class="btn" onclick="markAsRead('${ch.id}')">標記已讀</button>` : ''}
               </div>
             </div>
           </div>
 
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-slate-300">📊 實況主作息雷達（近 ${analysis.sampleSize} 部影片統計）</span>
-              <span class="text-cyan-300 font-semibold">最常出沒：${analysis.peakSlot.label} (${analysis.peakSlot.pct}%)</span>
+          <div class="hours">
+            <p class="hours-label">近 ${sampleSize} 部影片，<strong>${peakSlot.pct}% 在${peakSlot.label}發片</strong></p>
+            <div class="hours-bars" role="img" aria-label="24 小時發片分布，最常在${peakSlot.label}">
+              ${hours.map((n, h) => `<i class="${SLOT_OF(h) === peakIndex ? 'peak' : ''}" style="height:${(n / most) * 100}%" title="${h} 點：${n} 部"></i>`).join('')}
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${analysis.slots.map(slot => `
-                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800/80">
-                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                    <span>${slot.label.split(' ')[0]}</span><span class="font-bold text-slate-200">${slot.pct}%</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div class="${slot.barColor} h-full rounded-full" style="width: ${slot.pct}%"></div>
-                  </div>
-                </div>`).join('')}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
-              <span class="text-slate-400">近期主力關鍵字：</span>
-              ${analysis.topTags.length
-                ? analysis.topTags.map(tag => `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"># ${escapeHTML(tag)}</span>`).join('')
-                : '<span class="text-slate-500">多元綜合內容</span>'}
-            </div>
+            <div class="hours-axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
           </div>
+          ${topTags.length ? `<p class="keywords">常出現的關鍵字：${topTags.map(escapeHTML).join('、')}</p>` : ''}
         </article>`;
     }
 
     function renderTracker() {
       $('channelsGrid').innerHTML = trackedChannels.length
         ? trackedChannels.map(channelCardHTML).join('')
-        : `<div class="col-span-full glass-card rounded-2xl p-10 text-center space-y-2">
-             <p class="text-lg font-bold text-slate-300">目前還沒有追蹤任何實況主頻道</p>
-             <p class="text-sm text-slate-400">在上方輸入框貼上 YouTube 的 <code class="text-cyan-400">UC</code> 開頭頻道 ID，即可啟動作息雷達！</p>
-           </div>`;
+        : '<div class="empty"><strong>還沒有追蹤任何頻道</strong>在上面貼上一個 YouTube 頻道就可以開始。</div>';
       const unread = trackedChannels.filter(isUnread).length;
       document.title = (unread ? `(${unread}) ` : '') + BASE_TITLE;
     }
@@ -1434,7 +1444,7 @@
     $('addChannelForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const raw = $('channelIdInput').value.trim();
-      $('handleHelperBox').classList.add('hidden');
+      $('handleHelperBox').hidden = true;
 
       // 自動從純 UC 代碼、/channel/UC... 網址或 RSS 網址中抽出 24 碼 UC ID
       const cleanId = raw.match(/(UC[a-zA-Z0-9_-]{22})/)?.[1];
@@ -1472,7 +1482,7 @@
       }
       if (handle) {
         $('handleJumpLink').href = `https://www.youtube.com/@${handle}`;
-        $('handleHelperBox').classList.remove('hidden');
+        $('handleHelperBox').hidden = false;
         return;
       }
       alert('請貼上以 UC 開頭的 24 碼頻道 ID！\n（若你手邊只有 @帳號代號，也可以貼上來，系統會給你一鍵前往複製的傳送門）');
@@ -1485,7 +1495,7 @@
       btn.textContent = '刷新中…';
       await refreshFeeds();
       btn.disabled = false;
-      btn.textContent = '↻ 立即刷新';
+      btn.textContent = '立即刷新';
     });
 
     $('testSoundBtn').addEventListener('click', () => {
@@ -1525,16 +1535,14 @@
         refreshFeeds();
       }
       const left = Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000));
-      $('monitorLabel').textContent = `掛網監控：ON (${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')})`;
+      $('monitorLabel').textContent = `掛網監控：開，${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')} 後檢查`;
     }
 
     $('toggleMonitorBtn').addEventListener('click', () => {
       isMonitoring = !isMonitoring;
-      const base = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold transition ';
-      $('toggleMonitorBtn').className = base + (isMonitoring ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700');
-      $('monitorDot').className = 'w-2 h-2 rounded-full ' + (isMonitoring ? 'bg-emerald-400 animate-ping' : 'bg-slate-500');
+      $('toggleMonitorBtn').setAttribute('aria-pressed', isMonitoring);
       if (isMonitoring) { nextCheckAt = Date.now() + CHECK_INTERVAL; monitorTick(); }
-      else $('monitorLabel').textContent = '掛網監控：OFF';
+      else $('monitorLabel').textContent = '掛網監控：關';
     });
 
     setInterval(monitorTick, 1000);
