@@ -438,7 +438,7 @@
     // =========================================================================
     // ★ 把 YouTube API 金鑰貼在下面兩個引號中間（留空就走免費備援線路，沒有觀看數）
     // =========================================================================
-    const YOUTUBE_API_KEY = 'AIzaSyDHcwaSjKC9CfO_9O7CchG9Brra8wn2rmE';
+    const YOUTUBE_API_KEY = '';
 
     // =========================================================================
     // 1. 狀態與 LocalStorage 管理
@@ -446,6 +446,7 @@
     const STORAGE_KEY = 'chillplay_yt_tracker_v1';
     const FEED_CACHE_KEY = 'chillplay_yt_feeds_v1';
     const PULLS_KEY = 'chillplay_yt_pulls_v1';
+    const AVATARS_KEY = 'chillplay_yt_avatars_v1';
     const CHECK_INTERVAL = 5 * 60 * 1000;
 
     const DEFAULT_CHANNELS = [
@@ -620,6 +621,46 @@
       return { channelTitle: data.items[0].snippet.channelTitle, videos: newestFirst(videos).slice(0, 15) };
     }
 
+    // 頻道頭像：網址存在本機，一天更新一次（50 個頻道以內只用 1 點額度）
+    const avatars = readStore(AVATARS_KEY, {}); // 頻道 ID → { url, at }
+    const avatarImages = {};                    // 頻道 ID → 載入好的圖片
+
+    async function loadAvatars() {
+      const ids = trackedChannels.map(c => c.id);
+      const old = ids.filter(id => !avatars[id] || Date.now() - avatars[id].at > 86400000).slice(0, 50);
+      if (API_KEY && old.length) {
+        try {
+          const data = await apiGet('channels', { part: 'snippet', id: old.join(',') });
+          (data.items || []).forEach(c => {
+            const t = c.snippet.thumbnails;
+            avatars[c.id] = { url: (t.high || t.medium || t.default).url, at: Date.now() };
+          });
+          writeStore(AVATARS_KEY, avatars);
+        } catch (e) { console.warn('頭像讀取失敗，卡片先用純色：', e.message); }
+      }
+      const loaded = await Promise.all(ids.map(id => new Promise(done => {
+        const url = avatars[id]?.url;
+        if (!url || avatarImages[id]?.src === url) return done(false);
+        const img = new Image();
+        img.crossOrigin = 'anonymous'; // 沒有這行就不能把卡片存成圖片
+        img.onload = () => { avatarImages[id] = img; done(true); };
+        img.onerror = () => done(false);
+        img.src = url;
+      })));
+      if (loaded.some(Boolean)) redrawCards();
+    }
+
+    // 只重畫卡面，不動到正在進行的 PK
+    function redrawCards() {
+      const paint = (canvas, id) => {
+        const card = buildCard(trackedChannels.find(c => c.id === id) || {});
+        if (canvas && card) drawCard(canvas, card);
+      };
+      document.querySelectorAll('#deck .deck-item').forEach(el => paint(el.querySelector('canvas'), el.dataset.id));
+      paint($('pkCardA'), $('pkA').value);
+      paint($('pkCardB'), $('pkB').value);
+    }
+
     function renderSource() {
       const el = $('sourceStatus');
       el.textContent = !API_KEY ? '資料來源：備援線路' : apiError ? `資料來源：備援線路（官方 API：${apiError}）` : '資料來源：YouTube 官方 API';
@@ -726,6 +767,7 @@
       saveChannels();
       saveFeeds();
       renderEverything();
+      loadAvatars();
 
       if (fresh.length > 0) {
         const more = fresh.length > 1 ? `，另外還有 ${fresh.length - 1} 個頻道有新片` : '';
@@ -899,9 +941,25 @@
       ctx.fillStyle = card.attr.color;
       ctx.fillRect(0, 0, W, H);
 
+      // 底圖：頻道頭像，蓋一層半透明的屬性色；上方加濃，標題才看得清楚
+      const art = avatarImages[card.id];
+      if (art) {
+        const side = Math.max(W, 790);
+        ctx.drawImage(art, (W - side) / 2, 0, side, side);
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+        const veil = ctx.createLinearGradient(0, 0, 0, 260);
+        veil.addColorStop(0, card.attr.color + 'e6');
+        veil.addColorStop(0.6, card.attr.color + 'b3');
+        veil.addColorStop(1, card.attr.color + '00');
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, W, 260);
+      }
+
       // 稀有度越高，底紋越華麗
       if (card.tier === 'SSR') {
-        ctx.fillStyle = 'rgba(255,255,255,.34)';
+        ctx.fillStyle = `rgba(255,255,255,${art ? 0.24 : 0.34})`;
         for (let i = 0; i < 24; i++) {
           const a = (i / 24) * Math.PI * 2;
           ctx.beginPath();
@@ -910,7 +968,7 @@
           ctx.fill();
         }
       } else if (card.tier === 'SR') {
-        ctx.fillStyle = 'rgba(255,255,255,.4)';
+        ctx.fillStyle = `rgba(255,255,255,${art ? 0.25 : 0.4})`;
         for (let y = 0; y < H; y += 26) {
           for (let x = (y / 26) % 2 ? 13 : 0; x < W; x += 26) {
             const r = 7.5 * Math.max(0, 1 - Math.abs(y - cy) / 620);
@@ -918,7 +976,7 @@
           }
         }
       } else if (card.tier === 'N') {
-        ctx.fillStyle = 'rgba(120,130,150,.45)';
+        ctx.fillStyle = `rgba(120,130,150,${art ? 0.25 : 0.45})`;
         ctx.fillRect(0, 0, W, H);
       }
 
@@ -935,7 +993,9 @@
       ctx.fillText(card.title, 44, 154);
 
       // 24 小時圓盤
+      ctx.globalAlpha = art ? 0.84 : 1; // 圓盤微透，看得到後面的人
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
       const angle = hour => (hour / 24) * Math.PI * 2 - Math.PI / 2;
       ctx.fillStyle = 'rgba(255,255,255,.09)';
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, angle(6), angle(18)); ctx.fill();
