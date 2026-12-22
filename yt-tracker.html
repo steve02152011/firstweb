@@ -957,6 +957,7 @@
       const back = $('inspectBack');
       const seen = card.videos.filter(v => v.views != null);
       const best = seen.length ? seen.reduce((a, b) => (b.views > a.views ? b : a)) : card.videos[0];
+      const low = STATS.filter(s => card.stats[s.key] != null).reduce((a, b) => (card.stats[b.key] < card.stats[a.key] ? b : a));
       const avg = averageViews(card.videos);
       const power = best.views != null ? `觀看 ${shortNumber(best.views)}，是平均的 ${(best.views / avg).toFixed(1)} 倍` : formatRelativeTime(best.pubDate);
       const p = avatars[card.id];
@@ -967,7 +968,7 @@
           <h3>${escapeHTML(card.name)}</h3>
           <a class="skill" href="${escapeHTML(best.link)}" target="_blank" rel="noopener" draggable="false">
             <img src="${escapeHTML(best.thumbnail)}" alt="" draggable="false">
-            <b>${best.views != null ? '必殺技' : '最新一招'}</b>
+            <b>${best.views != null ? '近期最多人看' : '最新影片'}</b>
             <span><em>${escapeHTML(best.title)}</em><small>${power}</small></span>
           </a>
           ${since ? `<dl class="bio">
@@ -976,23 +977,11 @@
             <div><dt>影片</dt><dd>${shortNumber(p.count)} 部</dd></div>
           </dl>` : ''}
           <dl>
-            <div><dt>弱點</dt><dd>${weaknessOf(card)}</dd></div>
+            <div><dt>分數最低的項目</dt><dd>${low.label} ${card.stats[low.key]} 分，${card.facts[low.key]}</dd></div>
             <div><dt>下次出沒預測</dt><dd>${predictNext(card)}</dd></div>
           </dl>
-          <p class="foot">${card.facts.grind}，${card.facts.steady}</p>
+          <p class="foot">${['grind', 'steady'].filter(k => k !== low.key).map(k => card.facts[k]).join('，')}</p>
         </div>`;
-    }
-
-    function weaknessOf(card) {
-      const known = STATS.filter(s => card.stats[s.key] != null);
-      const low = known.reduce((a, b) => (card.stats[b.key] < card.stats[a.key] ? b : a));
-      if (card.stats[low.key] >= 70) return '目前找不到明顯的弱點';
-      return {
-        grind: '耐力不足，出招間隔太長',
-        steady: '出招時機飄忽，粉絲常常撲空',
-        night: card.stats.night === 0 ? '晚上十點後戰力歸零' : '不擅長夜戰，深夜很少出沒',
-        burst: '火力平均，還缺一招爆紅的'
-      }[low.key];
     }
 
     // 用平常的間隔（中位數）加上最常出沒的鐘點，推算下一次
