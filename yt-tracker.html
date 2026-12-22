@@ -383,6 +383,7 @@
     /* ---------- 卡架：一整排橫向滑 ---------- */
     .deck { position: relative; display: flex; justify-content: safe center; gap: 24px; overflow-x: auto; padding: 26px 28px 34px; margin-inline: -28px; scroll-snap-type: x proximity; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 28px calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px calc(100% - 28px), transparent); }
     .deck::-webkit-scrollbar { display: none; }
+    .deck.dragging, .deck.dragging * { cursor: grabbing !important; user-select: none; }
     .deck-item { flex: 0 0 290px; margin: 0; scroll-snap-align: center; }
     .deck > .empty { flex: 1; }
     .card-open { touch-action: manipulation; }
@@ -1811,7 +1812,9 @@
       }, 'image/png');
     }
 
+    let deckLeft = 0;
     function renderDeck() {
+      if ($('view-cards').hidden) return; // 沒在看就不畫，省記憶體
       const cards = allCards();
       const deck = $('deck');
       const left = deck.scrollLeft;
@@ -1879,6 +1882,57 @@
         if (id) { sfx.swish(); toCard(deck.querySelector(`[data-id="${id}"]`)); }
       });
       window.addEventListener('resize', () => markDeck());
+
+      // 滑鼠按住卡片左右拖；放手會順著力道滑一段，再停在最近的一張（手機本來就能用手指滑）
+      let drag = null, moved = 0, glide = 0, settle = 0;
+      const stop = () => { cancelAnimationFrame(glide); clearTimeout(settle); };
+      const rest = () => {
+        toCard(deck.querySelectorAll('.deck-item')[deckIndex()]);
+        settle = setTimeout(() => { deck.style.scrollSnapType = ''; }, 700);
+      };
+      deck.addEventListener('pointerdown', e => {
+        moved = 0;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || deck.scrollWidth <= deck.clientWidth + 4) return;
+        stop();
+        drag = { x: e.clientX, left: deck.scrollLeft, lx: e.clientX, t: performance.now(), v: 0 };
+      });
+      deck.addEventListener('pointermove', e => {
+        if (!drag) return;
+        if (!(e.buttons & 1)) { drag = null; return; }
+        moved = Math.max(moved, Math.abs(e.clientX - drag.x));
+        if (moved < 6) return; // 只是點一下，不算拖
+        if (!deck.hasPointerCapture(e.pointerId)) {
+          deck.setPointerCapture(e.pointerId);
+          deck.style.scrollSnapType = 'none';
+          deck.classList.add('dragging');
+        }
+        const now = performance.now();
+        drag.v = 0.7 * drag.v + 0.3 * ((e.clientX - drag.lx) / Math.max(1, now - drag.t));
+        drag.lx = e.clientX; drag.t = now;
+        deck.scrollLeft = drag.left - (e.clientX - drag.x);
+      });
+      const drop = () => {
+        const d = drag;
+        drag = null;
+        deck.classList.remove('dragging');
+        if (!d || moved < 6) return;
+        let v = performance.now() - d.t > 80 ? 0 : Math.max(-4, Math.min(4, d.v)), last = performance.now();
+        if (reducedMotion() || Math.abs(v) < 0.15) return rest();
+        sfx.swish();
+        const slide = now => {
+          const dt = Math.min(40, now - last);
+          last = now;
+          deck.scrollLeft -= v * dt;
+          v *= 0.995 ** dt;
+          if (Math.abs(v) > 0.12) glide = requestAnimationFrame(slide); else rest();
+        };
+        glide = requestAnimationFrame(slide);
+      };
+      deck.addEventListener('pointerup', drop);
+      deck.addEventListener('pointercancel', drop);
+      deck.addEventListener('wheel', () => { stop(); deck.style.scrollSnapType = ''; }, { passive: true });
+      deck.addEventListener('click', e => { if (moved >= 6) { e.preventDefault(); e.stopPropagation(); } }, true); // 拖完不要誤開卡片
+      deck.addEventListener('dragstart', e => e.preventDefault());
     }
 
     // =========================================================================
@@ -2383,13 +2437,21 @@
 
     function showView(name) {
       if (!VIEWS.includes(name)) name = 'track';
+      if (!$('view-cards').hidden) deckLeft = $('deck').scrollLeft; // 藏起來之前先記住滑到哪
       VIEWS.forEach(v => {
         $(`view-${v}`).hidden = v !== name;
         $(`tab-${v}`).setAttribute('aria-selected', v === name);
         $(`tab-${v}`).tabIndex = v === name ? 0 : -1;
       });
       movePill();
-      if (name === 'cards') markDeck();
+      if (name === 'cards') {
+        renderDeck();
+        if (deckLeft) $('deck').scrollLeft = deckLeft;
+        markDeck();
+      } else if ($('deck').firstChild) {
+        $('deck').querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; });
+        $('deck').innerHTML = '';
+      }
       if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
     }
 
