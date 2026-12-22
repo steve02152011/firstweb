@@ -146,6 +146,12 @@
     .hours-axis { display: flex; justify-content: space-between; font: 700 16px/1.5 var(--num); color: var(--soft); }
     .keywords { font-size: 14px; color: var(--soft); }
     .channel .stale { color: #fcd34d; }
+    /* ---------- 直播中 ---------- */
+    .channel.live { border-color: #fb4b63; background: rgba(76,14,34,.55); box-shadow: 0 0 40px -6px rgba(251,75,99,.5); }
+    .tag.on-air { background: #e11d48; color: #fff; box-shadow: none; }
+    .tag.on-air::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #fff; animation: breathe .8s ease-in-out infinite alternate; }
+    .channel.live .latest time { color: #fecdd3; font-weight: 700; }
+    .deck-live { position: absolute; left: 50%; top: -13px; z-index: 3; margin: 0; translate: -50% 0; pointer-events: none; }
     .skeleton { min-height: 330px; animation: breathe 1.1s ease-in-out infinite alternate; }
     @keyframes breathe { to { opacity: .45 } }
     footer { background: rgba(2,6,23,.6); text-align: center; border-top: 1px solid rgba(255,255,255,.1); padding-block: 24px 40px; font-size: 14px; color: var(--soft); }
@@ -249,6 +255,8 @@
     :root { --spring: linear(0, .3 11%, .82 26%, 1.07 41%, 1.08 48%, 1.01 65%, .994 78%, 1); }
     .btn { position: relative; box-shadow: 0 4px 0 rgba(148,163,184,.28), 0 10px 18px -8px rgba(0,0,0,.6); transition: transform .38s var(--spring), box-shadow .38s var(--spring), background .2s, border-color .2s, filter .2s; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     .btn-main { box-shadow: 0 4px 0 #0f766e, 0 14px 26px -8px rgba(6,182,212,.55); }
+    .btn-live { background: #e11d48; border-color: transparent; color: #fff; box-shadow: 0 4px 0 #881337, 0 14px 26px -8px rgba(225,29,72,.6); }
+    .btn-live:hover { background: #f43f5e; border-color: transparent; }
     .btn:active:not(:disabled), .btn.held { transform: translateY(4px); box-shadow: 0 0 0 rgba(148,163,184,.28), 0 2px 6px -2px rgba(0,0,0,.6); transition-duration: .04s; }
     .btn-main:active:not(:disabled), .btn-main.held { box-shadow: 0 0 0 #0f766e, 0 4px 12px -4px rgba(6,182,212,.7); }
     .btn:disabled { transform: translateY(4px); box-shadow: none; }
@@ -281,7 +289,7 @@
     /* ---------- 立體卡片 ---------- */
     .card3d { position: relative; display: block; width: 100%; padding: 0; border-radius: 6%/4.3%; will-change: transform; --mx: 50%; --my: 50%; --on: 0; }
     .card-open { cursor: grab; touch-action: pan-y; }
-    .deck-item { filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
+    .deck-item { position: relative; filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
     .foil, .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: calc(var(--on) * var(--power, 0)); }
     .glare { --power: .75; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.6), transparent 48%); mix-blend-mode: overlay; }
     .foil { background: linear-gradient(115deg, transparent 18%, #ff6ad5 31%, #ffe66d 41%, #5eead4 51%, #60a5fa 61%, #c084fc 71%, transparent 84%) var(--mx) var(--my) / 260% 260%; mix-blend-mode: color-dodge; -webkit-mask: linear-gradient(#000 74%, transparent 75.5%); mask: linear-gradient(#000 74%, transparent 75.5%); }
@@ -297,15 +305,22 @@
     .inspect-card:active { cursor: grabbing; }
     .inspect-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; filter: none; }
     .inspect-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .inspect-back { transform: rotateY(180deg); border-radius: 6%/4.3%; border: 8px solid var(--c); background: #0b1020; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
-    .inspect-back h3 { font-size: 22px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
-    .inspect-back li { list-style: none; }
-    .inspect-back ul { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; }
-    .inspect-back .row { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
-    .inspect-back .row b { font: 700 34px/1 var(--num); color: var(--c); }
-    .inspect-back .bar { height: 8px; margin: 6px 0; border-radius: 9px; background: #1e293b; overflow: hidden; }
-    .inspect-back .bar i { display: block; height: 100%; border-radius: 9px; background: var(--c); }
-    .inspect-back small { font-size: 14px; color: var(--text); }
+    .inspect-back { transform: rotateY(180deg); container-type: size; border-radius: 6%/4.3%; border: 8px solid var(--c); background: #0b1020; overflow: hidden; text-align: left; }
+    .dossier { height: 100%; font-size: clamp(12.5px, 3.4cqw, 15.5px); line-height: 1.45; padding: 1.1em 1.3em 1em; display: flex; flex-direction: column; justify-content: space-between; gap: .6em; }
+    .dossier h3 { font-size: 1.45em; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .skill { position: relative; display: block; border-radius: 12px; overflow: hidden; background: #1e293b; flex: 1 1 auto; min-height: 0; max-height: 60cqw; cursor: pointer; }
+    .skill img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--spring); }
+    .skill:hover img { transform: scale(1.05); }
+    .skill > span { position: absolute; inset: auto 0 0; padding: 1.5em .9em .6em; background: linear-gradient(transparent, rgba(2,6,23,.8) 35%, rgba(2,6,23,.92)); font-weight: 800; }
+    .skill > span > em { font-style: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .skill small { display: block; font-size: .92em; font-weight: 600; color: var(--c); }
+    .skill > b { position: absolute; left: .7em; top: .7em; padding: .15em .7em; border-radius: 99px; background: var(--c); color: #0b1020; font-weight: 900; }
+    .dossier dl { display: grid; gap: .55em; }
+    .dossier dt { color: var(--c); font-weight: 700; font-size: .92em; }
+    .dossier dd { font-weight: 600; }
+    .dossier .bio { grid-template-columns: 1.35fr 1fr 1fr; gap: .8em; padding-block: .6em; border-block: 1px solid rgba(255,255,255,.14); }
+    .dossier .bio dd { font-size: 1.12em; font-weight: 800; white-space: nowrap; }
+    .dossier .foot { font-size: .92em; color: var(--soft); }
     .inspect-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     /* ---------- PK 打擊 ---------- */
@@ -342,8 +357,6 @@
       .tab-pill { top: 5px; bottom: 5px; }
       body { padding-bottom: 76px; }
       .alert, .snack { bottom: 86px; }
-      .inspect-back { padding: 16px 18px; gap: 8px; }
-      .inspect-back h3 { font-size: 18px; }
       .dmg { font-size: 60px; }
     }
     @media (max-width: 760px) {
@@ -471,7 +484,7 @@
       <div class="view-head">
         <div>
           <h2>你的實況主卡組</h2>
-          <p>每張卡都用頻道最近的影片算出來。圓盤是 24 小時的時鐘，每一根刺是一部影片：位置是發片時間，長度是觀看數。點一下可以把卡片拿起來甩。</p>
+          <p>每張卡都用頻道最近的影片算出來。圓盤是 24 小時的時鐘，每一根刺是一部影片：位置是發片時間，長度是觀看數。點一下可以把卡片拿起來甩，翻到背面看角色檔案。</p>
         </div>
       </div>
       <details class="formula">
@@ -920,6 +933,7 @@
       const lean = ((((held.ry.x + 90) % 180) + 180) % 180) - 90; // 轉多少就反光多少
       el.style.setProperty('--mx', `${50 + lean * 1.1}%`);
       el.style.setProperty('--my', `${50 - held.rx.x * 2}%`);
+      $('inspectBack').inert = Math.cos(held.ry.x * Math.PI / 180) >= 0; // 看得到背面時，影片連結才能點
       el.style.setProperty('--on', Math.min(1, 0.25 + Math.abs(lean) / 30 + Math.abs(held.rx.x) / 25).toFixed(2));
     };
     held.ry = makeSpring(drawHeld, 90, 11);
@@ -930,16 +944,92 @@
       held.id = id;
       held.from = document.querySelector(`#deck [data-id="${id}"] .card3d`);
       drawCard($('inspectCanvas'), card);
-      const back = $('inspectBack');
-      back.style.setProperty('--c', card.attr.color);
-      back.innerHTML = `<h3>${escapeHTML(card.name)}</h3><ul>${STATS.map(s => `
-        <li><div class="row"><span>${s.label}</span><b>${showStat(card.stats[s.key])}</b></div>
-        <div class="bar"><i style="width:${card.stats[s.key] ?? 0}%"></i></div><small>${card.facts[s.key]}</small></li>`).join('')}</ul>`;
+      renderBack(card);
       held.ry.x = held.ry.target = held.rx.x = held.rx.target = 0;
       drawHeld();
       $('inspect').showModal();
       sfx.swish();
       flyCard(false);
+    }
+
+    // 背面：角色檔案
+    function renderBack(card) {
+      const back = $('inspectBack');
+      const seen = card.videos.filter(v => v.views != null);
+      const best = seen.length ? seen.reduce((a, b) => (b.views > a.views ? b : a)) : card.videos[0];
+      const avg = averageViews(card.videos);
+      const power = best.views != null ? `觀看 ${shortNumber(best.views)}，是平均的 ${(best.views / avg).toFixed(1)} 倍` : formatRelativeTime(best.pubDate);
+      const p = avatars[card.id];
+      const since = p?.since ? new Date(p.since) : null;
+      back.style.setProperty('--c', card.attr.color);
+      back.innerHTML = `
+        <div class="dossier">
+          <h3>${escapeHTML(card.name)}</h3>
+          <a class="skill" href="${escapeHTML(best.link)}" target="_blank" rel="noopener" draggable="false">
+            <img src="${escapeHTML(best.thumbnail)}" alt="" draggable="false">
+            <b>${best.views != null ? '必殺技' : '最新一招'}</b>
+            <span><em>${escapeHTML(best.title)}</em><small>${power}</small></span>
+          </a>
+          ${since ? `<dl class="bio">
+            <div><dt>頻道成立</dt><dd>${since.getFullYear()} 年 ${since.getMonth() + 1} 月</dd></div>
+            <div><dt>訂閱</dt><dd>${p.subs == null ? '未公開' : shortNumber(p.subs)}</dd></div>
+            <div><dt>影片</dt><dd>${shortNumber(p.count)} 部</dd></div>
+          </dl>` : ''}
+          <dl>
+            <div><dt>弱點</dt><dd>${weaknessOf(card)}</dd></div>
+            <div><dt>下次出沒預測</dt><dd>${predictNext(card)}</dd></div>
+          </dl>
+          <p class="foot">${card.facts.grind}，${card.facts.steady}</p>
+        </div>`;
+    }
+
+    function weaknessOf(card) {
+      const known = STATS.filter(s => card.stats[s.key] != null);
+      const low = known.reduce((a, b) => (card.stats[b.key] < card.stats[a.key] ? b : a));
+      if (card.stats[low.key] >= 70) return '目前找不到明顯的弱點';
+      return {
+        grind: '耐力不足，出招間隔太長',
+        steady: '出招時機飄忽，粉絲常常撲空',
+        night: card.stats.night === 0 ? '晚上十點後戰力歸零' : '不擅長夜戰，深夜很少出沒',
+        burst: '火力平均，還缺一招爆紅的'
+      }[low.key];
+    }
+
+    // 用平常的間隔（中位數）加上最常出沒的鐘點，推算下一次
+    function predictNext(card) {
+      const { videos } = card;
+      if (feeds[card.id] && liveOf(card.id)) return '現在就在直播！';
+      if (videos.length < 4) return '影片太少，還看不出規律';
+      const now = Date.now(), last = videos[0].pubDate.getTime();
+      if (now - last >= 14 * DAY) return '失蹤中，雷達找不到訊號';
+      const gaps = videos.slice(1).map((v, i) => videos[i].pubDate - v.pubDate).sort((a, b) => a - b);
+      const gap = gaps[Math.floor(gaps.length / 2)];
+      const count = Array(24).fill(0);
+      videos.forEach(v => count[v.pubDate.getHours()]++);
+      const near = h => count[h] * 2 + count[(h + 23) % 24] + count[(h + 1) % 24];
+      const hour = count.reduce((best, _, h) => (near(h) > near(best) ? h : best), 0);
+
+      const at = new Date(last + gap);
+      at.setHours(hour, 0, 0, 0);
+      if (at - (last + gap) > DAY / 2) at.setDate(at.getDate() - 1);
+      else if (last + gap - at > DAY / 2) at.setDate(at.getDate() + 1);
+      while (at.getTime() <= last + 3600000) at.setDate(at.getDate() + 1);
+      const late = at.getTime() + 2 * 3600000 < now;
+      while (at.getTime() + 2 * 3600000 < now) at.setDate(at.getDate() + 1);
+
+      const day = d => new Date(d).setHours(0, 0, 0, 0);
+      const days = Math.round((day(at) - day(now)) / DAY);
+      const dayText = days === 0 ? '今天' : days === 1 ? '明天' : days < 7 ? `週${'日一二三四五六'[at.getDay()]}` : `${at.getMonth() + 1}/${at.getDate()}`;
+      const part = hour < 6 ? '凌晨' : hour < 12 ? '早上' : hour === 12 ? '中午' : hour < 18 ? '下午' : '晚上';
+      const steady = card.stats.steady ?? 0;
+      const sure = late ? '，已經比平常晚了' : steady >= 70 ? '，很有把握' : steady >= 45 ? '' : '，但他很隨興，看看就好';
+      return `${dayText}${part} ${hour % 12 || 12} 點左右${sure}`;
+    }
+
+    function shortNumber(n) {
+      if (n >= 1e8) return `${(n / 1e8).toFixed(1).replace('.0', '')} 億`;
+      if (n >= 1e4) return `${n >= 1e6 ? Math.round(n / 1e4) : (n / 1e4).toFixed(1).replace('.0', '')} 萬`;
+      return n.toLocaleString('zh-TW');
     }
 
     function flyCard(out) {
@@ -969,8 +1059,7 @@
     function wireInspector() {
       const el = $('inspectCard');
       el.addEventListener('pointerdown', e => {
-        el.setPointerCapture(e.pointerId);
-        held.drag = { x: e.clientX, y: e.clientY, ry: held.ry.x, t: performance.now(), v: 0, lx: e.clientX };
+        held.drag = { link: e.target.closest('a'), id: e.pointerId, x: e.clientX, y: e.clientY, ry: held.ry.x, t: performance.now(), v: 0, lx: e.clientX };
         held.moved = 0;
         sfx.down();
       });
@@ -979,6 +1068,8 @@
         if (!d) return;
         const now = performance.now();
         held.moved = Math.max(held.moved, Math.hypot(e.clientX - d.x, e.clientY - d.y));
+        if (held.moved < 6) return;
+        if (!el.hasPointerCapture(d.id)) el.setPointerCapture(d.id); // 真的在拖才接管，單純點一下要能按到連結
         d.v = 0.7 * d.v + 0.3 * ((e.clientX - d.lx) / Math.max(1, now - d.t));
         d.lx = e.clientX; d.t = now;
         activeSprings.delete(held.ry); activeSprings.delete(held.rx);
@@ -991,7 +1082,7 @@
         if (!d) return;
         held.drag = null;
         held.rx.to(0);
-        if (held.moved < 6) return flipHeld();
+        if (held.moved < 6) return d.link ? undefined : flipHeld();
         const fling = Math.max(-4, Math.min(4, d.v)); // 用力甩會多轉幾圈
         held.ry.v = fling * 420;
         held.ry.to(Math.round((held.ry.x + fling * 170) / 180) * 180);
@@ -999,6 +1090,9 @@
       };
       el.addEventListener('pointerup', release);
       el.addEventListener('pointercancel', release);
+      el.addEventListener('pointerleave', () => { if (held.drag && held.moved < 6) held.drag = null; });
+      el.addEventListener('click', e => { if (held.moved >= 6) e.preventDefault(); }, true); // 甩完不要誤開影片
+      el.addEventListener('dragstart', e => e.preventDefault());
       $('inspectFlip').addEventListener('click', flipHeld);
       $('inspectClose').addEventListener('click', closeCard);
       $('inspectSave').addEventListener('click', () => saveCardImage(held.id));
@@ -1026,7 +1120,7 @@
       } finally { clearTimeout(timer); }
     }
 
-    // YouTube 官方 API：每個頻道每次更新用掉 2 點額度
+    // YouTube 官方 API。平常檢查每個頻道只用 1 點，有新片或直播要確認時才多問一次
     const API_KEY = YOUTUBE_API_KEY.trim();
     let apiError = '';
 
@@ -1056,24 +1150,83 @@
       return '暫時連不上';
     }
 
-    async function fetchFromApi(channelId) {
-      // 每個頻道的「所有上傳影片」清單 ID，就是把 UC 換成 UU
-      const list = await apiGet('playlistItems', { part: 'contentDetails', playlistId: 'UU' + channelId.slice(2), maxResults: 20 });
-      const ids = (list.items || []).map(i => i.contentDetails.videoId);
-      if (!ids.length) throw new Error('此頻道目前沒有公開影片');
-      const data = await apiGet('videos', { part: 'snippet,statistics', id: ids.join(',') });
-      const videos = data.items
-        .filter(v => v.snippet.liveBroadcastContent !== 'upcoming') // 還沒開始的直播預告不算
-        .map(v => ({
-          videoId: v.id,
-          title: v.snippet.title,
-          link: `https://www.youtube.com/watch?v=${v.id}`,
-          pubDate: new Date(v.snippet.publishedAt),
-          views: v.statistics?.viewCount != null ? Number(v.statistics.viewCount) : null,
-          thumbnail: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`
+    const FULL_REFRESH = 30 * 60 * 1000; // 觀看數每半小時全部更新一次
+
+    async function fetchFromApi(ids, full) {
+      const errors = {}, plans = {}, ask = new Set(), details = {};
+      await Promise.all(ids.map(async id => {
+        try {
+          // 每個頻道的「所有上傳影片」清單 ID，就是把 UC 換成 UU
+          const list = await apiGet('playlistItems', { part: 'contentDetails', playlistId: 'UU' + id.slice(2), maxResults: 20 });
+          const prev = feeds[id], known = prev?.known;
+          const wanted = new Set((list.items || []).map(i => i.contentDetails.videoId));
+          if (known) {
+            // 很早就排定的直播可能不在最新 20 部裡，要自己記著
+            Object.keys(known).forEach(v => { if (known[v] !== 'none') wanted.add(v); });
+            prev.videos.forEach(v => { if (v.stream && Date.now() - v.pubDate < 30 * DAY) wanted.add(v.videoId); });
+          }
+          if (!wanted.size) throw new Error('此頻道目前沒有公開影片');
+          const all = full || !known || Date.now() - prev.fullAt > FULL_REFRESH;
+          wanted.forEach(v => { if (all || known[v] !== 'none') ask.add(v); });
+          plans[id] = { wanted, all, prev };
+        } catch (e) { errors[id] = e; }
+      }));
+
+      // 所有頻道的影片合在一起問，50 部只算 1 點
+      const queue = [...ask];
+      try {
+        const chunks = [];
+        while (queue.length) chunks.push(queue.splice(0, 50));
+        await Promise.all(chunks.map(async c => {
+          const data = await apiGet('videos', { part: 'snippet,statistics,liveStreamingDetails', id: c.join(',') });
+          (data.items || []).forEach(v => { details[v.id] = v; });
         }));
-      if (!videos.length) throw new Error('此頻道目前沒有公開影片');
-      return { channelTitle: data.items[0].snippet.channelTitle, videos: newestFirst(videos).slice(0, 15) };
+      } catch (e) {
+        Object.keys(plans).forEach(id => { errors[id] = e; delete plans[id]; });
+      }
+
+      const results = {};
+      Object.entries(plans).forEach(([id, { wanted, all, prev }]) => {
+        const old = new Map((prev?.videos || []).map(v => [v.videoId, v]));
+        const known = {}, videos = [];
+        let channelTitle = prev?.channelTitle || id;
+        wanted.forEach(vid => {
+          const v = details[vid];
+          if (!v) {
+            known[vid] = 'none'; // 沒變動，或是已經被刪除
+            if (!ask.has(vid) && old.has(vid)) videos.push(old.get(vid));
+            return;
+          }
+          const state = v.snippet.liveBroadcastContent || 'none', stream = v.liveStreamingDetails;
+          known[vid] = state;
+          channelTitle = v.snippet.channelTitle;
+          if (state === 'upcoming') return; // 還沒開始的直播預告不算
+          videos.push({
+            videoId: vid,
+            title: v.snippet.title,
+            link: `https://www.youtube.com/watch?v=${vid}`,
+            pubDate: new Date(stream?.actualStartTime || v.snippet.publishedAt), // 直播以開台時間為準
+            views: v.statistics?.viewCount != null ? Number(v.statistics.viewCount) : null,
+            thumbnail: `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`,
+            stream: Boolean(stream),
+            watching: state === 'live' && stream?.concurrentViewers ? Number(stream.concurrentViewers) : null
+          });
+        });
+        if (!videos.length) { errors[id] = new Error('此頻道目前沒有公開影片'); return; }
+        // 同時開好幾台就取最近開的；連播好幾天的也要留在清單裡
+        const live = newestFirst(videos).find(v => known[v.videoId] === 'live');
+        const recent = videos.slice(0, 15);
+        if (live && !recent.includes(live)) recent[14] = live;
+        results[id] = { channelTitle, videos: recent, known, liveId: live?.videoId || null, fullAt: all ? Date.now() : prev.fullAt };
+      });
+      return { results, errors };
+    }
+
+    // 正在直播的影片；資料太舊就不敢說還在播
+    function liveOf(id) {
+      const feed = feeds[id];
+      if (!feed?.liveId || Date.now() - feed.fetchedAt > 15 * 60 * 1000) return null;
+      return feed.videos.find(v => v.videoId === feed.liveId) || null;
     }
 
     // 頻道頭像：網址存在本機，一天更新一次（50 個頻道以內只用 1 點額度）
@@ -1082,15 +1235,23 @@
 
     async function loadAvatars() {
       const ids = trackedChannels.map(c => c.id);
-      const old = ids.filter(id => !avatars[id] || Date.now() - avatars[id].at > 86400000).slice(0, 50);
+      const old = ids.filter(id => !avatars[id] || !avatars[id].since || Date.now() - avatars[id].at > 86400000).slice(0, 50);
       if (API_KEY && old.length) {
         try {
-          const data = await apiGet('channels', { part: 'snippet', id: old.join(',') });
+          const data = await apiGet('channels', { part: 'snippet,statistics', id: old.join(',') });
           (data.items || []).forEach(c => {
-            const t = c.snippet.thumbnails;
-            avatars[c.id] = { url: (t.high || t.medium || t.default).url, at: Date.now() };
+            const t = c.snippet.thumbnails, n = c.statistics || {};
+            avatars[c.id] = {
+              url: (t.high || t.medium || t.default).url,
+              since: c.snippet.publishedAt,
+              subs: n.hiddenSubscriberCount || n.subscriberCount == null ? null : Number(n.subscriberCount),
+              count: Number(n.videoCount || 0),
+              at: Date.now()
+            };
           });
           writeStore(AVATARS_KEY, avatars);
+          const open = $('inspect').open && buildCard(trackedChannels.find(c => c.id === held.id) || {});
+          if (open) renderBack(open);
         } catch (e) { console.warn('頭像讀取失敗，卡片先用純色：', e.message); }
       }
       const loaded = await Promise.all(ids.map(id => new Promise(done => {
@@ -1122,18 +1283,8 @@
       el.classList.toggle('warn', Boolean(API_KEY && apiError));
     }
 
-    async function fetchChannelFeed(channelId) {
-      if (API_KEY) {
-        try {
-          const feed = await fetchFromApi(channelId);
-          apiError = '';
-          return feed;
-        } catch (e) {
-          // 頻道本身找不到不算 API 故障
-          if (e.reason !== 'playlistNotFound' && !e.message.includes('沒有公開影片')) apiError = explainApiError(e);
-          console.warn('官方 API 失敗，改走備援線路：', e.message);
-        }
-      }
+    // 備援：官方 API 不能用時，改抓公開 RSS（沒有直播狀態）
+    async function fetchFromBackup(channelId) {
       const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 
       try {
@@ -1197,11 +1348,20 @@
       return !(ch.lastSeenAt && latest.pubDate.getTime() <= ch.lastSeenAt);
     }
 
-    async function refreshFeeds(ids = trackedChannels.map(c => c.id)) {
+    async function refreshFeeds(ids = trackedChannels.map(c => c.id), full = true) {
       const fresh = [];
+      let api = { results: {}, errors: {} };
+      if (API_KEY && ids.length) {
+        api = await fetchFromApi(ids, full);
+        // 頻道本身找不到不算 API 故障
+        const broken = Object.values(api.errors).find(e => e.reason !== 'playlistNotFound' && !e.message.includes('沒有公開影片'));
+        apiError = broken ? explainApiError(broken) : '';
+        if (broken) console.warn('官方 API 失敗，改走備援線路：', broken.message);
+      }
       await Promise.all(ids.map(async id => {
         try {
-          feeds[id] = { ...(await fetchChannelFeed(id)), fetchedAt: Date.now(), stale: false };
+          const feed = api.results[id] || await fetchFromBackup(id);
+          feeds[id] = { ...feed, fetchedAt: Date.now(), stale: false };
           delete feedErrors[id];
         } catch (err) {
           feedErrors[id] = err.message;
@@ -1210,13 +1370,17 @@
         }
         const ch = trackedChannels.find(c => c.id === id);
         if (!ch) return;
-        const latest = feeds[id].videos[0];
-        if (!ch.lastSeenVideoId || (latest.videoId === ch.lastSeenVideoId)) {
+        const latest = feeds[id].videos[0], live = liveOf(id), firstTime = !ch.lastSeenVideoId;
+        if (live && ch.lastNotifiedLiveId !== live.videoId) {
+          ch.lastNotifiedLiveId = live.videoId; // 同一場只提醒一次
+          if (!firstTime) fresh.push({ name: nameOf(ch), video: live, live: true });
+        }
+        if (firstTime || latest.videoId === ch.lastSeenVideoId) {
           ch.lastSeenVideoId = latest.videoId;
           ch.lastSeenAt = latest.pubDate.getTime();
         } else if (isUnread(ch) && ch.lastNotifiedVideoId !== latest.videoId) {
           ch.lastNotifiedVideoId = latest.videoId; // 同一部只提醒一次
-          fresh.push({ name: nameOf(ch), video: latest });
+          if (latest.videoId !== live?.videoId) fresh.push({ name: nameOf(ch), video: latest });
         }
       }));
       saveChannels();
@@ -1225,8 +1389,9 @@
       loadAvatars();
 
       if (fresh.length > 0) {
-        const more = fresh.length > 1 ? `，另外還有 ${fresh.length - 1} 個頻道有新片` : '';
-        showAlert(`${fresh[0].name} 有新影片`, `「${fresh[0].video.title}」${more}`, fresh[0].video.link);
+        fresh.sort((a, b) => Boolean(b.live) - Boolean(a.live)); // 直播最急，先講
+        const more = fresh.length > 1 ? `，另外還有 ${fresh.length - 1} 則新動態` : '';
+        showAlert(`${fresh[0].name} ${fresh[0].live ? '開台了' : '有新影片'}`, `「${fresh[0].video.title}」${more}`, fresh[0].video.link);
       }
     }
 
@@ -1565,6 +1730,7 @@
       }
       deck.innerHTML = cards.map(c => `
         <div class="deck-item" data-id="${c.id}">
+          ${liveOf(c.id) ? '<span class="tag on-air deck-live">直播中</span>' : ''}
           <button type="button" class="card3d card-open" onclick="openCard('${c.id}')" title="拿起來看"><canvas class="card-canvas" width="750" height="1050" role="img"></canvas><i class="foil"></i><i class="glare"></i></button>
           <div class="deck-actions">
             <button type="button" class="btn" onclick="saveCardImage('${c.id}')">存成圖片</button>
@@ -1889,18 +2055,19 @@
           </article>`;
       }
 
-      const latest = feed.videos[0];
+      const live = liveOf(ch.id), latest = live || feed.videos[0];
       const { badge, hours, peakIndex, peakSlot, topTags, sampleSize } = analyzeStreamerHabits(feed.videos);
       const isNew = isUnread(ch);
       const link = `href="${escapeHTML(latest.link)}" target="_blank" rel="noopener" onclick="markAsRead('${ch.id}')"`;
       const most = Math.max(...hours);
 
       return `
-        <article class="channel ${isNew ? 'new' : ''}" style="view-transition-name: ch-${ch.id}">
+        <article class="channel ${live ? 'live' : isNew ? 'new' : ''}" style="view-transition-name: ch-${ch.id}">
           <div class="ch-head">
             <div>
               <h2>${escapeHTML(nameOf(ch))}</h2>
               <p>${badge.desc}</p>
+              ${live ? '<span class="tag on-air">直播中</span>' : ''}
               <span class="tag ${badge.gone ? 'gone' : ''}">${badge.text}</span>
               ${feedErrors[ch.id] ? `<p class="stale">目前連不上資料來源，顯示的是${formatRelativeTime(new Date(feed.fetchedAt)).replace('發布', '')}存下的資料</p>` : ''}
             </div>
@@ -1911,10 +2078,12 @@
             <a ${link} class="thumb" aria-label="觀看 ${escapeHTML(latest.title)}"><img src="${escapeHTML(latest.thumbnail)}" alt=""></a>
             <div>
               <a ${link} class="latest-title">${escapeHTML(latest.title)}</a>
-              <time datetime="${latest.pubDate.toISOString()}">${isNew ? '新片，' : ''}${formatRelativeTime(latest.pubDate)}</time>
+              <time datetime="${latest.pubDate.toISOString()}">${live ? `${formatRelativeTime(live.pubDate).replace('發布', '')}開台${live.watching ? `，${shortNumber(live.watching)}${live.watching >= 1e4 ? '' : ' '}人正在看` : ''}` : (isNew ? '新片，' : '') + formatRelativeTime(latest.pubDate)}</time>
               <div class="ch-actions">
-                <a ${link} class="btn btn-main">觀看影片</a>
-                <a href="https://www.youtube.com/channel/${ch.id}/live" target="_blank" rel="noopener" class="btn">前往直播間</a>
+                ${live
+                  ? `<a ${link} class="btn btn-live">進去看直播</a>`
+                  : `<a ${link} class="btn btn-main">觀看影片</a>
+                <a href="https://www.youtube.com/channel/${ch.id}/live" target="_blank" rel="noopener" class="btn">前往直播間</a>`}
                 ${isNew ? `<button type="button" class="btn" onclick="markAsRead('${ch.id}')">標記已讀</button>` : ''}
               </div>
             </div>
@@ -1933,7 +2102,7 @@
 
     function renderTracker() {
       $('channelsGrid').innerHTML = trackedChannels.length
-        ? trackedChannels.map(channelCardHTML).join('')
+        ? [...trackedChannels].sort((a, b) => Boolean(liveOf(b.id)) - Boolean(liveOf(a.id))).map(channelCardHTML).join('') // 直播中的排最前面
         : '<div class="empty"><strong>還沒有追蹤任何頻道</strong>在上面貼上一個 YouTube 頻道就可以開始。</div>';
       const unread = trackedChannels.filter(isUnread).length;
       document.title = (unread ? `(${unread}) ` : '') + BASE_TITLE;
@@ -2156,7 +2325,7 @@
       if (!isMonitoring) return;
       if (Date.now() >= nextCheckAt) {
         nextCheckAt = Date.now() + CHECK_INTERVAL;
-        refreshFeeds();
+        refreshFeeds(undefined, false);
       }
       const left = Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000));
       $('monitorLabel').textContent = `掛網監控：開，${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')} 後檢查`;
@@ -2179,7 +2348,9 @@
     currentView = Math.max(0, VIEWS.indexOf(location.hash.slice(1)));
     document.fonts.ready.then(movePill);
     renderEverything();
-    refreshFeeds().then(() => loadCardFonts(allCards())).then(() => { renderDeck(); renderPK(); });
+    // 兩分鐘內剛抓過的就直接用，重新整理網頁不會浪費額度
+    const outdated = trackedChannels.map(c => c.id).filter(id => !(Date.now() - feeds[id]?.fetchedAt < 120000));
+    refreshFeeds(outdated, false).then(() => loadCardFonts(allCards())).then(() => { renderDeck(); renderPK(); });
   </script>
 </body>
 </html>
